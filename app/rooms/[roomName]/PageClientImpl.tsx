@@ -30,6 +30,7 @@ import { useSetupE2EE } from '@/lib/useSetupE2EE';
 import { useLowCPUOptimizer } from '@/lib/usePerfomanceOptimiser';
 import { companyFromRoom, HOST_NAME } from '@/lib/brand';
 import { Wires } from '@/lib/Wires';
+import { Copilot } from '@/lib/Copilot';
 import toast from 'react-hot-toast';
 
 const CONN_DETAILS_ENDPOINT =
@@ -47,13 +48,28 @@ export function PageClientImpl(props: {
   const [preJoinChoices, setPreJoinChoices] = React.useState<LocalUserChoices | undefined>(
     undefined,
   );
+  // Josh (host cookie) gets the copilot panel. Everyone else gets asked for their website so Josh's brief can be ready.
+  const [isHost, setIsHost] = React.useState(false);
+  const [hostChecked, setHostChecked] = React.useState(false);
+  React.useEffect(() => {
+    fetch('/api/host', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => setIsHost(Boolean(d?.host)))
+      .catch(() => {})
+      .finally(() => setHostChecked(true));
+  }, []);
+  const [website, setWebsite] = React.useState('');
+  const [business, setBusiness] = React.useState('');
+  const extras = React.useRef({ website: '', business: '', isHost: false });
+  extras.current = { website, business, isHost };
+
   const preJoinDefaults = React.useMemo(() => {
     return {
-      username: '',
+      username: isHost ? 'Josh' : '',
       videoEnabled: true,
       audioEnabled: true,
     };
-  }, []);
+  }, [isHost]);
   const [connectionDetails, setConnectionDetails] = React.useState<ConnectionDetails | undefined>(
     undefined,
   );
@@ -68,6 +84,20 @@ export function PageClientImpl(props: {
 
   const handlePreJoinSubmit = React.useCallback(async (values: LocalUserChoices) => {
     setPreJoinChoices(values);
+    if (!extras.current.isHost) {
+      // Fire and forget: the brief is written in the background on wireddiff.ca.
+      fetch('/api/brief', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({
+          room: props.roomName,
+          name: values.username,
+          website: extras.current.website,
+          business: extras.current.business,
+        }),
+      }).catch(() => {});
+    }
     const url = new URL(CONN_DETAILS_ENDPOINT, window.location.origin);
     url.searchParams.append('roomName', props.roomName);
     url.searchParams.append('participantName', values.username);
@@ -150,6 +180,7 @@ export function PageClientImpl(props: {
         </button>
       </div>
       <div className="wd-room-body">
+        <div className="wd-stage">
         {!inCall ? (
           <>
             <Wires />
@@ -170,9 +201,33 @@ export function PageClientImpl(props: {
                       </>
                     )}
                   </h1>
-                  <p className="wd-sub">Check your camera and mic, add your name, and you&apos;re in.</p>
+                  <p className="wd-sub">
+                    {isHost
+                      ? 'Host mode: your copilot is on the right. Only you can see it.'
+                      : 'Check your camera and mic, add your name, and you\u2019re in.'}
+                  </p>
+                  {hostChecked && !isHost ? (
+                    <div className="wd-extras">
+                      <input
+                        className="wd-input"
+                        placeholder="Your website (so Josh can take a look)"
+                        inputMode="url"
+                        autoComplete="url"
+                        value={website}
+                        onChange={(e) => setWebsite(e.target.value)}
+                      />
+                      <input
+                        className="wd-input"
+                        placeholder="Business name (optional)"
+                        autoComplete="organization"
+                        value={business}
+                        onChange={(e) => setBusiness(e.target.value)}
+                      />
+                    </div>
+                  ) : null}
                 </div>
                 <PreJoin
+                  key={isHost ? 'host' : 'guest'}
                   defaults={preJoinDefaults}
                   onSubmit={handlePreJoinSubmit}
                   onError={handlePreJoinError}
@@ -196,6 +251,8 @@ export function PageClientImpl(props: {
             }}
           />
         )}
+        </div>
+        {isHost ? <Copilot roomName={props.roomName} /> : null}
       </div>
     </main>
   );

@@ -13,13 +13,24 @@ Fork of LiveKit's open source Meet app, rebranded in the Wired Different "Patch 
 Links: `/<room>` (short, branded) and `/rooms/<room>` (original) open the same room.
 The 4 random characters at the end keep rooms unguessable. Anyone with the link can join, so don't post links publicly.
 
+## Copilot (Josh only) and call briefs
+When someone joins a call they're asked for their website (and business, optional). The moment they hit Join, www.wireddiff.ca scans the site (Google PageSpeed + a read of the page) and Claude writes Josh a cheat sheet. It also happens for "Call me within the hour" requests from wireddiff.ca/book.
+
+Josh sees it in the **COPILOT** panel on the right of the call (a bottom sheet on phones): their score, a headline, an opener line, **what to fix + exactly what to say**, questions to ask (tap to tick off), the next step to offer, and heads-ups. There's also a box to scan any website on the spot. The other person never sees any of it.
+
+**Turn on host mode once per browser:** open `call.wireddiff.ca/host?key=<HOST_PASS>` (the password is in Vercel env + Josh's password manager). It sets a cookie for a year. `call.wireddiff.ca/host?off` turns it off. In host mode the join screen fills in "Josh" and skips the website questions.
+
+How it's wired: guest's browser → `/api/brief` here → `www.wireddiff.ca/api/call-brief` (with the shared `CALL_KEY`) → Supabase `call_briefs` (project plzoeklatdmybaaajrds; only functions that check the key can touch it). Code for the scan + Claude prompt: `site/src/lib/call-brief.ts` in empoweredspark/neiszner.app. Write-up: `docs/call-now.md` there.
+
+Later: live prompts that update from what's being said (LiveKit agent listening to the call), then live web page mock-ups in the panel.
+
 ## Where things live
 | Thing | Where |
 |---|---|
 | Repo | `empoweredspark/meet` (fork of `livekit-examples/meet`) |
 | Hosting | Vercel project `wd-call` (Wired Different team), domain `call.wireddiff.ca` |
 | Video | LiveKit Cloud project "Wired Different" — `wss://wired-different-hewlwxqv.livekit.cloud` |
-| Env vars (Vercel) | `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` (Sensitive, only in Vercel + Josh's password manager), `NEXT_PUBLIC_SHOW_SETTINGS_MENU=true` (noise filter menu) |
+| Env vars (Vercel) | `HOST_PASS` (Josh's host password), `CALL_KEY` (shared with wireddiff.ca), `SITE_URL` (default https://www.wireddiff.ca), `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` (Sensitive, only in Vercel + Josh's password manager), `NEXT_PUBLIC_SHOW_SETTINGS_MENU=true` (noise filter menu) |
 | Brand files | `public/brand/` (logo, icon, OG image), `styles/wd.css` (all the Wired Different styling), `lib/brand.ts` (room-name helpers), `lib/Wires.tsx` (background) |
 
 Vercel needs **Git LFS on** for this project (the original background images are stored in LFS).
