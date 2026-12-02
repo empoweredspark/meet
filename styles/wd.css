@@ -68,7 +68,8 @@ html {
   background: rgba(10, 10, 10, 0.72);
   backdrop-filter: blur(6px);
 }
-[data-lk-theme='default'] .lk-participant-tile[data-lk-speaking='true']:not([data-lk-source='screen_share'])::after {
+[data-lk-theme='default']
+  .lk-participant-tile[data-lk-speaking='true']:not([data-lk-source='screen_share'])::after {
   box-shadow: inset 0 0 0 3px var(--wd-pink);
 }
 /* Screen share: give it a clean frame so a shared screen looks deliberate, not like a webcam tile */
@@ -247,7 +248,9 @@ html {
   font-size: 0.9rem;
   letter-spacing: 0.12em;
   white-space: nowrap;
-  transition: transform 0.12s ease, background 0.12s ease;
+  transition:
+    transform 0.12s ease,
+    background 0.12s ease;
 }
 .wd-btn:active {
   transform: scale(0.98);
@@ -287,7 +290,9 @@ html {
   min-height: 100%;
   height: 100%;
   overflow-y: auto;
-  background: radial-gradient(1200px 600px at 80% -10%, rgba(255, 46, 147, 0.12), transparent 60%), var(--wd-bg);
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(255, 46, 147, 0.12), transparent 60%),
+    var(--wd-bg);
 }
 .wd-card {
   position: relative;
@@ -1123,4 +1128,118 @@ html {
 .wd-cp-review {
   padding: 0.8rem 1rem;
   border-top: 1px solid var(--wd-line);
+}
+
+/* After the call (3 Dec 2026): the recap card on Josh's end screen. Yellow = a detail to check. */
+.wd-bye:has(.wd-after) {
+  place-items: start center;
+  overflow-y: auto;
+}
+.wd-after {
+  margin-top: 1.4rem;
+  max-width: 640px;
+  text-align: left;
+}
+.wd-after.wd-review-card {
+  border-color: rgba(255, 46, 147, 0.45);
+}
+.wd-after-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.wd-after-top .wd-cp-h {
+  margin: 0;
+}
+.wd-after-match {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--wd-line);
+  border-radius: 999px;
+  color: #fff;
+  font-family: var(--wd-mono), ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+}
+.wd-after-match.ok {
+  color: var(--wd-green);
+  border-color: rgba(57, 255, 136, 0.5);
+}
+.wd-after-match.warn {
+  color: #fff200;
+  border-color: rgba(255, 242, 0, 0.5);
+}
+.wd-after-maybe {
+  margin: 0;
+  color: var(--wd-dim);
+  font-size: 0.9rem;
+}
+.wd-after-maybe button {
+  min-height: 44px;
+  padding: 0 0.8rem;
+  border: 1px solid var(--wd-line);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+.wd-after-maybe button.on {
+  border-color: var(--wd-blue);
+  color: var(--wd-blue);
+}
+.wd-after-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.6rem 0.8rem;
+}
+.wd-after-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.wd-after-field.wide {
+  grid-column: 1 / -1;
+}
+.wd-after-field > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--wd-dim);
+  font-family: var(--wd-mono), ui-monospace, monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+}
+.wd-after-field em {
+  font-style: normal;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+.wd-after-field .wd-input {
+  min-height: 44px;
+}
+.wd-after-field.check .wd-input {
+  border-color: #fff200;
+  box-shadow: 0 0 0 1px rgba(255, 242, 0, 0.35);
+}
+.wd-after-field.check em {
+  color: #fff200;
+}
+.wd-after-link {
+  min-height: 44px;
+  padding: 0 0.6rem;
+  border: 0;
+  background: transparent;
+  color: var(--wd-dim);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.wd-after h4.wd-cp-h {
+  margin: 0.2rem 0 0.35rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+}
+.wd-after a:not(.wd-after-match) {
+  color: var(--wd-blue);
 }

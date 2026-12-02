@@ -34,6 +34,7 @@ import { Copilot } from '@/lib/Copilot';
 import { useLiveNotes } from '@/lib/useLiveNotes';
 import { PracticeButton, PracticeTag } from '@/lib/Practice';
 import { CallReview } from '@/lib/Review';
+import { AfterCall } from '@/lib/AfterCall';
 import { isPracticeRoom } from '@/lib/personas';
 import toast from 'react-hot-toast';
 
@@ -136,9 +137,7 @@ export function PageClientImpl(props: {
       {HOST_NAME.toUpperCase()} <em>×</em> {company.toUpperCase()}
     </>
   ) : (
-    <>
-      CALL WITH {HOST_NAME.toUpperCase()}
-    </>
+    <>CALL WITH {HOST_NAME.toUpperCase()}</>
   );
 
   if (left) {
@@ -172,11 +171,16 @@ export function PageClientImpl(props: {
               {isHost ? (
                 <PracticeButton />
               ) : (
-                <a className="wd-btn wd-btn-pink" href="https://wireddiff.ca" style={{ textDecoration: 'none' }}>
+                <a
+                  className="wd-btn wd-btn-pink"
+                  href="https://wireddiff.ca"
+                  style={{ textDecoration: 'none' }}
+                >
                   WIREDDIFF.CA <span aria-hidden>→</span>
                 </a>
               )}
             </div>
+            {isHost && !practice ? <AfterCall roomName={props.roomName} /> : null}
             {isHost ? <CallReview roomName={props.roomName} auto={practice} /> : null}
           </div>
         </div>
@@ -196,7 +200,11 @@ export function PageClientImpl(props: {
         <div className="wd-row">
           {isHost ? <PracticeButton small /> : null}
           {practice ? null : (
-            <button className="wd-btn wd-btn-ghost" style={{ padding: '0.55rem 0.9rem', fontSize: '0.75rem' }} onClick={copyLink}>
+            <button
+              className="wd-btn wd-btn-ghost"
+              style={{ padding: '0.55rem 0.9rem', fontSize: '0.75rem' }}
+              onClick={copyLink}
+            >
               COPY LINK
             </button>
           )}
@@ -204,83 +212,84 @@ export function PageClientImpl(props: {
       </div>
       <div className="wd-room-body">
         <div className="wd-stage">
-        {!inCall ? (
-          <>
-            <Wires />
-            <div className="wd-prejoin">
-              <div className="wd-prejoin-inner">
-                <div className="wd-prejoin-head">
-                  <p className="wd-prompt">
-                    <b>$</b> join <span>→</span> {props.roomName}
-                  </p>
-                  <h1 className="wd-h1">
-                    {company ? (
-                      <>
-                        {HOST_NAME.toUpperCase()} <span className="wd-sticker">×</span> {company.toUpperCase()}
-                      </>
-                    ) : (
-                      <>
-                        HOP <span className="wd-sticker">ON.</span>
-                      </>
-                    )}
-                  </h1>
-                  <p className="wd-sub">
-                    {isHost
-                      ? 'Host mode: your copilot is on the right. Only you can see it.'
-                      : 'Check your camera and mic, add your name, and you\u2019re in.'}
-                  </p>
-                  {hostChecked && !isHost ? (
-                    <div className="wd-extras">
-                      <input
-                        className="wd-input"
-                        placeholder="Your website (so Josh can take a look)"
-                        inputMode="url"
-                        autoComplete="url"
-                        value={website}
-                        onChange={(e) => setWebsite(e.target.value)}
-                      />
-                      <input
-                        className="wd-input"
-                        placeholder="Business name (optional)"
-                        autoComplete="organization"
-                        value={business}
-                        onChange={(e) => setBusiness(e.target.value)}
-                      />
-                    </div>
-                  ) : null}
-                  {hostChecked && !isHost ? (
-                    <p className="wd-notice">
-                      <i /> Live notes are on: what&apos;s said on this call is turned into text to help Josh follow up.
-                      No video or audio is recorded.
+          {!inCall ? (
+            <>
+              <Wires />
+              <div className="wd-prejoin">
+                <div className="wd-prejoin-inner">
+                  <div className="wd-prejoin-head">
+                    <p className="wd-prompt">
+                      <b>$</b> join <span>→</span> {props.roomName}
                     </p>
-                  ) : null}
+                    <h1 className="wd-h1">
+                      {company ? (
+                        <>
+                          {HOST_NAME.toUpperCase()} <span className="wd-sticker">×</span>{' '}
+                          {company.toUpperCase()}
+                        </>
+                      ) : (
+                        <>
+                          HOP <span className="wd-sticker">ON.</span>
+                        </>
+                      )}
+                    </h1>
+                    <p className="wd-sub">
+                      {isHost
+                        ? 'Host mode: your copilot is on the right. Only you can see it.'
+                        : 'Check your camera and mic, add your name, and you\u2019re in.'}
+                    </p>
+                    {hostChecked && !isHost ? (
+                      <div className="wd-extras">
+                        <input
+                          className="wd-input"
+                          placeholder="Your website (so Josh can take a look)"
+                          inputMode="url"
+                          autoComplete="url"
+                          value={website}
+                          onChange={(e) => setWebsite(e.target.value)}
+                        />
+                        <input
+                          className="wd-input"
+                          placeholder="Business name (optional)"
+                          autoComplete="organization"
+                          value={business}
+                          onChange={(e) => setBusiness(e.target.value)}
+                        />
+                      </div>
+                    ) : null}
+                    {hostChecked && !isHost ? (
+                      <p className="wd-notice">
+                        <i /> Live notes are on: what&apos;s said on this call is turned into text
+                        to help Josh follow up. No video or audio is recorded.
+                      </p>
+                    ) : null}
+                  </div>
+                  <PreJoin
+                    key={isHost ? 'host' : 'guest'}
+                    defaults={preJoinDefaults}
+                    onSubmit={handlePreJoinSubmit}
+                    onError={handlePreJoinError}
+                    userLabel="Your name"
+                    joinLabel="Join the call"
+                    micLabel="Mic"
+                    camLabel="Camera"
+                  />
                 </div>
-                <PreJoin
-                  key={isHost ? 'host' : 'guest'}
-                  defaults={preJoinDefaults}
-                  onSubmit={handlePreJoinSubmit}
-                  onError={handlePreJoinError}
-                  userLabel="Your name"
-                  joinLabel="Join the call"
-                  micLabel="Mic"
-                  camLabel="Camera"
-                />
               </div>
-            </div>
-          </>
-        ) : (
-          <VideoConferenceComponent
-            connectionDetails={connectionDetails}
-            userChoices={preJoinChoices}
-            roomName={props.roomName}
-            onLeave={() => setLeft(true)}
-            options={{
-              codec: props.codec,
-              hq: props.hq,
-              singlePeerConnection: props.singlePeerConnection,
-            }}
-          />
-        )}
+            </>
+          ) : (
+            <VideoConferenceComponent
+              connectionDetails={connectionDetails}
+              userChoices={preJoinChoices}
+              roomName={props.roomName}
+              onLeave={() => setLeft(true)}
+              options={{
+                codec: props.codec,
+                hq: props.hq,
+                singlePeerConnection: props.singlePeerConnection,
+              }}
+            />
+          )}
         </div>
         {isHost ? <Copilot roomName={props.roomName} /> : null}
       </div>
