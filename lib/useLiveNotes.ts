@@ -6,6 +6,7 @@
 
 import React from 'react';
 import type { Room } from 'livekit-client';
+import { PRACTICE_ATTR } from './personas';
 
 type Rec = {
   continuous: boolean;
@@ -30,6 +31,8 @@ export function useLiveNotes(opts: { room: Room; roomName: string; name: string;
 
     const send = (text: string) => {
       if (!room.localParticipant.isMicrophoneEnabled) return; // muted: don't send
+      // A practice agent transcribes both sides itself (/api/agent-live): don't send doubles.
+      for (const p of room.remoteParticipants.values()) if (p.attributes?.[PRACTICE_ATTR] === '1') return;
       fetch('/api/live', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

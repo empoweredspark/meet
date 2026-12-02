@@ -28,13 +28,16 @@ How it's wired: guest's browser → `/api/brief` here → `www.wireddiff.ca/api/
 
 Code: `lib/useLiveNotes.ts`, `lib/Copilot.tsx`, `app/api/live`, `app/api/preview`, `app/preview/[id]`. The AI side lives on wireddiff.ca (`site/src/lib/call-live.ts`).
 
+## Practice calls (Josh only)
+**PRACTICE CALL** (home page, call bar, end screen) puts an AI pretend-client into a fresh room so Josh can rehearse. Pick one of 5 small-business owners and easy, normal or tough, plus optionally a real website. The copilot reacts like a real call. After hanging up, **How did I do?** scores it. The agent lives in `empoweredspark/wd-agent` (LiveKit Cloud); details are in `docs/changes/practice-calls.md`. Code: `lib/Practice.tsx`, `lib/Review.tsx`, `lib/personas.ts`, `app/api/practice`, `app/api/agent-live`, `app/api/review`.
+
 ## Where things live
 | Thing | Where |
 |---|---|
 | Repo | `empoweredspark/meet` (fork of `livekit-examples/meet`) |
 | Hosting | Vercel project `wd-call` (Wired Different team), domain `call.wireddiff.ca` |
 | Video | LiveKit Cloud project "Wired Different" — `wss://wired-different-hewlwxqv.livekit.cloud` |
-| Env vars (Vercel) | `HOST_PASS` (Josh's host password), `CALL_KEY` (shared with wireddiff.ca), `SITE_URL` (default https://www.wireddiff.ca), `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` (Sensitive, only in Vercel + Josh's password manager), `NEXT_PUBLIC_SHOW_SETTINGS_MENU=true` (noise filter menu) |
+| Env vars (Vercel) | `HOST_PASS` (Josh's host password), `CALL_KEY` (shared with wireddiff.ca), `SITE_URL` (default https://www.wireddiff.ca), `AGENT_KEY` (shared with the practice agent), `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` (Sensitive, only in Vercel + Josh's password manager), `NEXT_PUBLIC_SHOW_SETTINGS_MENU=true` (noise filter menu) |
 | Brand files | `public/brand/` (logo, icon, OG image), `styles/wd.css` (all the Wired Different styling), `lib/brand.ts` (room-name helpers), `lib/Wires.tsx` (background) |
 
 Vercel needs **Git LFS on** for this project (the original background images are stored in LFS).

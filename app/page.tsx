@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import { makeRoomName } from '@/lib/brand';
 import { Wires } from '@/lib/Wires';
+import { PracticeButton } from '@/lib/Practice';
 
 function cleanJoin(input: string): string | null {
   const v = input.trim();
@@ -25,6 +26,13 @@ export default function Page() {
   const [room, setRoom] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [join, setJoin] = useState('');
+  const [isHost, setIsHost] = useState(false);
+  React.useEffect(() => {
+    fetch('/api/host', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => setIsHost(Boolean(d?.host)))
+      .catch(() => {});
+  }, []);
 
   const link = room ? `${typeof window !== 'undefined' ? window.location.host : 'call.wireddiff.ca'}/${room}` : '';
 
@@ -111,6 +119,13 @@ export default function Page() {
             </div>
           </div>
         )}
+
+        {isHost ? (
+          <div className="wd-form">
+            <span className="wd-label">REHEARSE FIRST (ONLY YOU SEE THIS)</span>
+            <PracticeButton />
+          </div>
+        ) : null}
 
         <div className="wd-divider">
           <span>OR</span>
