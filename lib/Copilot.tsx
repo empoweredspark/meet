@@ -8,6 +8,7 @@
 // Questions can be ticked off as you go. Josh can also type a website in to scan it himself.
 
 import React from 'react';
+import { CallReview } from './Review';
 
 type Fix = { title: string; why: string; say: string };
 type Brief = {
@@ -305,6 +306,12 @@ export function Copilot({ roomName }: { roomName: string }) {
               ))}
             </ul>
           ) : null}
+        </section>
+      ) : null}
+
+      {(row?.transcript?.length ?? 0) >= 4 ? (
+        <section className="wd-cp-review">
+          <CallReview roomName={roomName} />
         </section>
       ) : null}
 

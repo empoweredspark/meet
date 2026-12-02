@@ -2,11 +2,13 @@
 //   HOST_PASS  - Josh's host password. Visiting /host?key=HOST_PASS once sets a cookie that shows him the copilot.
 //   CALL_KEY   - shared with www.wireddiff.ca; lets this server read/write call briefs there.
 //   SITE_URL   - where the brief API lives (default https://www.wireddiff.ca).
+//   AGENT_KEY  - shared with the practice agent (empoweredspark/wd-agent); lets it post call lines to /api/agent-live.
 import { cookies } from 'next/headers';
 
 export const HOST_COOKIE = 'wd_host';
 export const hostPass = () => process.env.HOST_PASS ?? '';
 export const callKey = () => process.env.CALL_KEY ?? '';
+export const agentKey = () => process.env.AGENT_KEY ?? '';
 export const siteUrl = () => (process.env.SITE_URL || 'https://www.wireddiff.ca').replace(/\/$/, '');
 
 export async function isHost(): Promise<boolean> {

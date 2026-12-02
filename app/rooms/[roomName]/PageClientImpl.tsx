@@ -32,6 +32,9 @@ import { companyFromRoom, HOST_NAME } from '@/lib/brand';
 import { Wires } from '@/lib/Wires';
 import { Copilot } from '@/lib/Copilot';
 import { useLiveNotes } from '@/lib/useLiveNotes';
+import { PracticeButton, PracticeTag } from '@/lib/Practice';
+import { CallReview } from '@/lib/Review';
+import { isPracticeRoom } from '@/lib/personas';
 import toast from 'react-hot-toast';
 
 const CONN_DETAILS_ENDPOINT =
@@ -111,7 +114,8 @@ export function PageClientImpl(props: {
   }, []);
   const handlePreJoinError = React.useCallback((e: any) => console.error(e), []);
 
-  const company = companyFromRoom(props.roomName);
+  const practice = isPracticeRoom(props.roomName);
+  const company = practice ? null : companyFromRoom(props.roomName);
   const [left, setLeft] = React.useState(false);
 
   const copyLink = React.useCallback(async () => {
@@ -123,7 +127,11 @@ export function PageClientImpl(props: {
     }
   }, [props.roomName]);
 
-  const title = company ? (
+  const title = practice ? (
+    <>
+      PRACTICE <em>×</em> AI CLIENT
+    </>
+  ) : company ? (
     <>
       {HOST_NAME.toUpperCase()} <em>×</em> {company.toUpperCase()}
     </>
@@ -145,7 +153,11 @@ export function PageClientImpl(props: {
             <h1 className="wd-h1">
               THANKS FOR THE <span className="wd-sticker">CHAT.</span>
             </h1>
-            <p className="wd-sub">Josh will follow up with next steps. Talk soon.</p>
+            <p className="wd-sub">
+              {isHost && practice
+                ? 'Practice call done. Want the scorecard?'
+                : 'Josh will follow up with next steps. Talk soon.'}
+            </p>
             <div className="wd-row" style={{ marginTop: '1.5rem', flexWrap: 'wrap' }}>
               <button
                 className="wd-btn wd-btn-ghost"
@@ -157,10 +169,15 @@ export function PageClientImpl(props: {
               >
                 REJOIN
               </button>
-              <a className="wd-btn wd-btn-pink" href="https://wireddiff.ca" style={{ textDecoration: 'none' }}>
-                WIREDDIFF.CA <span aria-hidden>→</span>
-              </a>
+              {isHost ? (
+                <PracticeButton />
+              ) : (
+                <a className="wd-btn wd-btn-pink" href="https://wireddiff.ca" style={{ textDecoration: 'none' }}>
+                  WIREDDIFF.CA <span aria-hidden>→</span>
+                </a>
+              )}
             </div>
+            {isHost ? <CallReview roomName={props.roomName} auto={practice} /> : null}
           </div>
         </div>
       </main>
@@ -176,9 +193,14 @@ export function PageClientImpl(props: {
           <img src="/brand/wd-icon.png" alt="" width={28} height={28} />
           <span>{title}</span>
         </a>
-        <button className="wd-btn wd-btn-ghost" style={{ padding: '0.55rem 0.9rem', fontSize: '0.75rem' }} onClick={copyLink}>
-          COPY LINK
-        </button>
+        <div className="wd-row">
+          {isHost ? <PracticeButton small /> : null}
+          {practice ? null : (
+            <button className="wd-btn wd-btn-ghost" style={{ padding: '0.55rem 0.9rem', fontSize: '0.75rem' }} onClick={copyLink}>
+              COPY LINK
+            </button>
+          )}
+        </div>
       </div>
       <div className="wd-room-body">
         <div className="wd-stage">
@@ -407,6 +429,7 @@ function VideoConferenceComponent(props: {
           chatMessageFormatter={formatChatMessageLinks}
           SettingsComponent={SHOW_SETTINGS_MENU ? SettingsMenu : undefined}
         />
+        <PracticeTag />
         <DebugMode />
         <RecordingIndicator />
       </RoomContext.Provider>
