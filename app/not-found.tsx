@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Wires } from '@/lib/Wires';
 
 export default function NotFound() {
@@ -13,9 +14,9 @@ export default function NotFound() {
         </h1>
         <p className="wd-sub">That call link doesn&apos;t look right. Double-check it, or start fresh.</p>
         <div className="wd-row" style={{ marginTop: '1.5rem' }}>
-          <a className="wd-btn wd-btn-pink" href="/" style={{ textDecoration: 'none' }}>
+          <Link className="wd-btn wd-btn-pink" href="/" style={{ textDecoration: 'none' }}>
             CALL HOME <span aria-hidden>→</span>
-          </a>
+          </Link>
         </div>
       </section>
     </main>
