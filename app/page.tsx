@@ -1,201 +1,145 @@
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
-import React, { Suspense, useState } from 'react';
-import { encodePassphrase, generateRoomId, randomString } from '@/lib/client-utils';
-import styles from '../styles/Home.module.css';
+import { useRouter } from 'next/navigation';
+import React, { useState } from 'react';
+import { makeRoomName } from '@/lib/brand';
+import { Wires } from '@/lib/Wires';
 
-function Tabs(props: React.PropsWithChildren<{}>) {
-  const searchParams = useSearchParams();
-  const tabIndex = searchParams?.get('tab') === 'custom' ? 1 : 0;
-
-  const router = useRouter();
-  function onTabSelected(index: number) {
-    const tab = index === 1 ? 'custom' : 'demo';
-    router.push(`/?tab=${tab}`);
+function cleanJoin(input: string): string | null {
+  const v = input.trim();
+  if (!v) return null;
+  try {
+    // Accept a full link (call.wireddiff.ca/josh-x-acme-7k2p or /rooms/...) or a bare code.
+    const u = new URL(v.includes('://') ? v : `https://x/${v.replace(/^\/+/, '')}`);
+    const parts = u.pathname.split('/').filter(Boolean);
+    const last = parts[parts.length - 1];
+    return last ? last.toLowerCase() : null;
+  } catch {
+    return null;
   }
-
-  let tabs = React.Children.map(props.children, (child, index) => {
-    return (
-      <button
-        className="lk-button"
-        onClick={() => {
-          if (onTabSelected) {
-            onTabSelected(index);
-          }
-        }}
-        aria-pressed={tabIndex === index}
-      >
-        {/* @ts-ignore */}
-        {child?.props.label}
-      </button>
-    );
-  });
-
-  return (
-    <div className={styles.tabContainer}>
-      <div className={styles.tabSelect}>{tabs}</div>
-      {/* @ts-ignore */}
-      {props.children[tabIndex]}
-    </div>
-  );
-}
-
-function DemoMeetingTab(props: { label: string }) {
-  const router = useRouter();
-  const [e2ee, setE2ee] = useState(false);
-  const [sharedPassphrase, setSharedPassphrase] = useState(randomString(64));
-  const startMeeting = () => {
-    if (e2ee) {
-      router.push(`/rooms/${generateRoomId()}#${encodePassphrase(sharedPassphrase)}`);
-    } else {
-      router.push(`/rooms/${generateRoomId()}`);
-    }
-  };
-  return (
-    <div className={styles.tabContent}>
-      <p style={{ margin: 0 }}>Try LiveKit Meet for free with our live demo project.</p>
-      <button style={{ marginTop: '1rem' }} className="lk-button" onClick={startMeeting}>
-        Start Meeting
-      </button>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-        <div style={{ display: 'flex', flexDirection: 'row', gap: '1rem' }}>
-          <input
-            id="use-e2ee"
-            type="checkbox"
-            checked={e2ee}
-            onChange={(ev) => setE2ee(ev.target.checked)}
-          ></input>
-          <label htmlFor="use-e2ee">Enable end-to-end encryption</label>
-        </div>
-        {e2ee && (
-          <div style={{ display: 'flex', flexDirection: 'row', gap: '1rem' }}>
-            <label htmlFor="passphrase">Passphrase</label>
-            <input
-              id="passphrase"
-              type="password"
-              value={sharedPassphrase}
-              onChange={(ev) => setSharedPassphrase(ev.target.value)}
-            />
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function CustomConnectionTab(props: { label: string }) {
-  const router = useRouter();
-
-  const [e2ee, setE2ee] = useState(false);
-  const [sharedPassphrase, setSharedPassphrase] = useState(randomString(64));
-
-  const onSubmit: React.FormEventHandler<HTMLFormElement> = (event) => {
-    event.preventDefault();
-    const formData = new FormData(event.target as HTMLFormElement);
-    const serverUrl = formData.get('serverUrl');
-    const token = formData.get('token');
-    if (e2ee) {
-      router.push(
-        `/custom/?liveKitUrl=${serverUrl}&token=${token}#${encodePassphrase(sharedPassphrase)}`,
-      );
-    } else {
-      router.push(`/custom/?liveKitUrl=${serverUrl}&token=${token}`);
-    }
-  };
-  return (
-    <form className={styles.tabContent} onSubmit={onSubmit}>
-      <p style={{ marginTop: 0 }}>
-        Connect LiveKit Meet with a custom server using LiveKit Cloud or LiveKit Server.
-      </p>
-      <input
-        id="serverUrl"
-        name="serverUrl"
-        type="url"
-        placeholder="LiveKit Server URL: wss://*.livekit.cloud"
-        required
-      />
-      <textarea
-        id="token"
-        name="token"
-        placeholder="Token"
-        required
-        rows={5}
-        style={{ padding: '1px 2px', fontSize: 'inherit', lineHeight: 'inherit' }}
-      />
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-        <div style={{ display: 'flex', flexDirection: 'row', gap: '1rem' }}>
-          <input
-            id="use-e2ee"
-            type="checkbox"
-            checked={e2ee}
-            onChange={(ev) => setE2ee(ev.target.checked)}
-          ></input>
-          <label htmlFor="use-e2ee">Enable end-to-end encryption</label>
-        </div>
-        {e2ee && (
-          <div style={{ display: 'flex', flexDirection: 'row', gap: '1rem' }}>
-            <label htmlFor="passphrase">Passphrase</label>
-            <input
-              id="passphrase"
-              type="password"
-              value={sharedPassphrase}
-              onChange={(ev) => setSharedPassphrase(ev.target.value)}
-            />
-          </div>
-        )}
-      </div>
-
-      <hr
-        style={{ width: '100%', borderColor: 'rgba(255, 255, 255, 0.15)', marginBlock: '1rem' }}
-      />
-      <button
-        style={{ paddingInline: '1.25rem', width: '100%' }}
-        className="lk-button"
-        type="submit"
-      >
-        Connect
-      </button>
-    </form>
-  );
 }
 
 export default function Page() {
+  const router = useRouter();
+  const [company, setCompany] = useState('');
+  const [room, setRoom] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [join, setJoin] = useState('');
+
+  const link = room ? `${typeof window !== 'undefined' ? window.location.host : 'call.wireddiff.ca'}/${room}` : '';
+
+  const create = (e: React.FormEvent) => {
+    e.preventDefault();
+    setCopied(false);
+    setRoom(makeRoomName(company));
+  };
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(`https://${link}`);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      /* clipboard blocked; the link is still visible to copy by hand */
+    }
+  };
+
+  const onJoin = (e: React.FormEvent) => {
+    e.preventDefault();
+    const r = cleanJoin(join);
+    if (r) router.push(`/${r}`);
+  };
+
   return (
-    <>
-      <main className={styles.main} data-lk-theme="default">
-        <div className="header">
-          <img src="/images/livekit-meet-home.svg" alt="LiveKit Meet" width="360" height="45" />
-          <h2>
-            Open source video conferencing app built on{' '}
-            <a href="https://github.com/livekit/components-js?ref=meet" rel="noopener">
-              LiveKit&nbsp;Components
-            </a>
-            ,{' '}
-            <a href="https://livekit.io/cloud?ref=meet" rel="noopener">
-              LiveKit&nbsp;Cloud
-            </a>{' '}
-            and Next.js.
-          </h2>
+    <main className="wd-home">
+      <Wires />
+      <header className="wd-top">
+        <a href="https://wireddiff.ca" className="wd-top-logo" aria-label="Wired Different">
+          <img src="/brand/wd-icon.png" alt="" width={36} height={36} />
+          <span>WIRED DIFFERENT</span>
+        </a>
+        <span className="wd-pill">
+          <i /> CALLS ONLINE
+        </span>
+      </header>
+
+      <section className="wd-card">
+        <p className="wd-prompt">
+          <b>$</b> call <span>→</span> wireddiff
+        </p>
+        <h1 className="wd-h1">
+          LET&apos;S <span className="wd-sticker">TALK.</span>
+        </h1>
+        <p className="wd-sub">
+          Video calls with Josh. No downloads, no accounts. Tap the link, say hi.
+        </p>
+
+        {!room ? (
+          <form onSubmit={create} className="wd-form">
+            <label htmlFor="company" className="wd-label">
+              WHO&apos;S THIS CALL WITH?
+            </label>
+            <input
+              id="company"
+              className="wd-input"
+              value={company}
+              onChange={(e) => setCompany(e.target.value)}
+              placeholder="Company or name (optional)"
+              autoComplete="off"
+            />
+            <button type="submit" className="wd-btn wd-btn-pink">
+              MAKE MY CALL LINK <span aria-hidden>→</span>
+            </button>
+          </form>
+        ) : (
+          <div className="wd-form">
+            <span className="wd-label">YOUR CALL LINK</span>
+            <div className="wd-link">
+              <code>{link}</code>
+              <button type="button" className="wd-btn wd-btn-ghost" onClick={copy}>
+                {copied ? 'COPIED ✓' : 'COPY'}
+              </button>
+            </div>
+            <p className="wd-hint">Text or email this to them. Anyone with the link can join.</p>
+            <div className="wd-row">
+              <button type="button" className="wd-btn wd-btn-pink" onClick={() => router.push(`/${room}`)}>
+                JUMP IN <span aria-hidden>→</span>
+              </button>
+              <button type="button" className="wd-btn wd-btn-ghost" onClick={() => setRoom(null)}>
+                NEW LINK
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="wd-divider">
+          <span>OR</span>
         </div>
-        <Suspense fallback="Loading">
-          <Tabs>
-            <DemoMeetingTab label="Demo" />
-            <CustomConnectionTab label="Custom" />
-          </Tabs>
-        </Suspense>
-      </main>
-      <footer data-lk-theme="default">
-        Hosted on{' '}
-        <a href="https://livekit.io/cloud?ref=meet" rel="noopener">
-          LiveKit Cloud
-        </a>
-        . Source code on{' '}
-        <a href="https://github.com/livekit/meet?ref=meet" rel="noopener">
-          GitHub
-        </a>
-        .
+
+        <form onSubmit={onJoin} className="wd-form">
+          <label htmlFor="join" className="wd-label">
+            GOT A LINK FROM JOSH?
+          </label>
+          <div className="wd-row">
+            <input
+              id="join"
+              className="wd-input"
+              value={join}
+              onChange={(e) => setJoin(e.target.value)}
+              placeholder="Paste it here"
+              autoComplete="off"
+            />
+            <button type="submit" className="wd-btn wd-btn-ghost">
+              JOIN
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <footer className="wd-foot">
+        <span>WIRED DIFFERENT · CALGARY</span>
+        <a href="https://wireddiff.ca">wireddiff.ca</a>
       </footer>
-    </>
+    </main>
   );
 }

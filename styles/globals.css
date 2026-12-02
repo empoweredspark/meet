@@ -4,7 +4,7 @@
 
 html {
   color-scheme: dark;
-  background-color: #111;
+  background-color: #0a0a0a;
 }
 
 html,
@@ -52,14 +52,14 @@ footer {
 
 footer a,
 h2 a {
-  color: #ff6352;
-  text-decoration-color: #a33529;
+  color: #ff2e93;
+  text-decoration-color: #a3205f;
   text-underline-offset: 0.125em;
 }
 
 footer a:hover,
 h2 a {
-  text-decoration-color: #ff6352;
+  text-decoration-color: #ff2e93;
 }
 
 h2 a {

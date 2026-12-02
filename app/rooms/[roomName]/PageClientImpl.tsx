@@ -26,9 +26,11 @@ import {
   TrackPublishDefaults,
   VideoCaptureOptions,
 } from 'livekit-client';
-import { useRouter } from 'next/navigation';
 import { useSetupE2EE } from '@/lib/useSetupE2EE';
 import { useLowCPUOptimizer } from '@/lib/usePerfomanceOptimiser';
+import { companyFromRoom, HOST_NAME } from '@/lib/brand';
+import { Wires } from '@/lib/Wires';
+import toast from 'react-hot-toast';
 
 const CONN_DETAILS_ENDPOINT =
   process.env.NEXT_PUBLIC_CONN_DETAILS_ENDPOINT ?? '/api/connection-details';
@@ -78,32 +80,129 @@ export function PageClientImpl(props: {
   }, []);
   const handlePreJoinError = React.useCallback((e: any) => console.error(e), []);
 
-  return (
-    <main data-lk-theme="default" style={{ height: '100%' }}>
-      {connectionDetails === undefined || preJoinChoices === undefined ? (
-        <div style={{ display: 'grid', placeItems: 'center', height: '100%' }}>
-          <PreJoin
-            defaults={preJoinDefaults}
-            onSubmit={handlePreJoinSubmit}
-            onError={handlePreJoinError}
-          />
+  const company = companyFromRoom(props.roomName);
+  const [left, setLeft] = React.useState(false);
+
+  const copyLink = React.useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/${props.roomName}`);
+      toast.success('Call link copied');
+    } catch {
+      toast.error('Could not copy. Copy it from the address bar.');
+    }
+  }, [props.roomName]);
+
+  const title = company ? (
+    <>
+      {HOST_NAME.toUpperCase()} <em>×</em> {company.toUpperCase()}
+    </>
+  ) : (
+    <>
+      CALL WITH {HOST_NAME.toUpperCase()}
+    </>
+  );
+
+  if (left) {
+    return (
+      <main className="wd-room" data-lk-theme="default">
+        <Wires />
+        <div className="wd-bye">
+          <div className="wd-prejoin-inner">
+            <p className="wd-prompt">
+              <b>$</b> call <span>→</span> ended
+            </p>
+            <h1 className="wd-h1">
+              THANKS FOR THE <span className="wd-sticker">CHAT.</span>
+            </h1>
+            <p className="wd-sub">Josh will follow up with next steps. Talk soon.</p>
+            <div className="wd-row" style={{ marginTop: '1.5rem', flexWrap: 'wrap' }}>
+              <button
+                className="wd-btn wd-btn-ghost"
+                onClick={() => {
+                  setConnectionDetails(undefined);
+                  setPreJoinChoices(undefined);
+                  setLeft(false);
+                }}
+              >
+                REJOIN
+              </button>
+              <a className="wd-btn wd-btn-pink" href="https://wireddiff.ca" style={{ textDecoration: 'none' }}>
+                WIREDDIFF.CA <span aria-hidden>→</span>
+              </a>
+            </div>
+          </div>
         </div>
-      ) : (
-        <VideoConferenceComponent
-          connectionDetails={connectionDetails}
-          userChoices={preJoinChoices}
-          options={{
-            codec: props.codec,
-            hq: props.hq,
-            singlePeerConnection: props.singlePeerConnection,
-          }}
-        />
-      )}
+      </main>
+    );
+  }
+
+  const inCall = connectionDetails !== undefined && preJoinChoices !== undefined;
+
+  return (
+    <main className="wd-room" data-lk-theme="default">
+      <div className="wd-room-bar">
+        <a className="wd-room-title" href="https://wireddiff.ca" aria-label="Wired Different">
+          <img src="/brand/wd-icon.png" alt="" width={28} height={28} />
+          <span>{title}</span>
+        </a>
+        <button className="wd-btn wd-btn-ghost" style={{ padding: '0.55rem 0.9rem', fontSize: '0.75rem' }} onClick={copyLink}>
+          COPY LINK
+        </button>
+      </div>
+      <div className="wd-room-body">
+        {!inCall ? (
+          <>
+            <Wires />
+            <div className="wd-prejoin">
+              <div className="wd-prejoin-inner">
+                <div className="wd-prejoin-head">
+                  <p className="wd-prompt">
+                    <b>$</b> join <span>→</span> {props.roomName}
+                  </p>
+                  <h1 className="wd-h1">
+                    {company ? (
+                      <>
+                        {HOST_NAME.toUpperCase()} <span className="wd-sticker">×</span> {company.toUpperCase()}
+                      </>
+                    ) : (
+                      <>
+                        HOP <span className="wd-sticker">ON.</span>
+                      </>
+                    )}
+                  </h1>
+                  <p className="wd-sub">Check your camera and mic, add your name, and you&apos;re in.</p>
+                </div>
+                <PreJoin
+                  defaults={preJoinDefaults}
+                  onSubmit={handlePreJoinSubmit}
+                  onError={handlePreJoinError}
+                  userLabel="Your name"
+                  joinLabel="Join the call"
+                  micLabel="Mic"
+                  camLabel="Camera"
+                />
+              </div>
+            </div>
+          </>
+        ) : (
+          <VideoConferenceComponent
+            connectionDetails={connectionDetails}
+            userChoices={preJoinChoices}
+            onLeave={() => setLeft(true)}
+            options={{
+              codec: props.codec,
+              hq: props.hq,
+              singlePeerConnection: props.singlePeerConnection,
+            }}
+          />
+        )}
+      </div>
     </main>
   );
 }
 
 function VideoConferenceComponent(props: {
+  onLeave: () => void;
   userChoices: LocalUserChoices;
   connectionDetails: ConnectionDetails;
   options: {
@@ -213,11 +312,10 @@ function VideoConferenceComponent(props: {
 
   const lowPowerMode = useLowCPUOptimizer(room);
 
-  const router = useRouter();
-  const handleOnLeave = React.useCallback(() => router.push('/'), [router]);
+  const handleOnLeave = React.useCallback(() => props.onLeave(), [props.onLeave]);
   const handleError = React.useCallback((error: Error) => {
     console.error(error);
-    alert(`Encountered an unexpected error, check the console logs for details: ${error.message}`);
+    toast.error(`Something went wrong with the call: ${error.message}`);
   }, []);
   const handleEncryptionError = React.useCallback((error: Error) => {
     console.error(error);
