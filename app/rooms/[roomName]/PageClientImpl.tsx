@@ -31,6 +31,7 @@ import { useLowCPUOptimizer } from '@/lib/usePerfomanceOptimiser';
 import { companyFromRoom, HOST_NAME } from '@/lib/brand';
 import { Wires } from '@/lib/Wires';
 import { Copilot } from '@/lib/Copilot';
+import { useLiveNotes } from '@/lib/useLiveNotes';
 import toast from 'react-hot-toast';
 
 const CONN_DETAILS_ENDPOINT =
@@ -225,6 +226,12 @@ export function PageClientImpl(props: {
                       />
                     </div>
                   ) : null}
+                  {hostChecked && !isHost ? (
+                    <p className="wd-notice">
+                      <i /> Live notes are on: what&apos;s said on this call is turned into text to help Josh follow up.
+                      No video or audio is recorded.
+                    </p>
+                  ) : null}
                 </div>
                 <PreJoin
                   key={isHost ? 'host' : 'guest'}
@@ -243,6 +250,7 @@ export function PageClientImpl(props: {
           <VideoConferenceComponent
             connectionDetails={connectionDetails}
             userChoices={preJoinChoices}
+            roomName={props.roomName}
             onLeave={() => setLeft(true)}
             options={{
               codec: props.codec,
@@ -259,6 +267,7 @@ export function PageClientImpl(props: {
 }
 
 function VideoConferenceComponent(props: {
+  roomName: string;
   onLeave: () => void;
   userChoices: LocalUserChoices;
   connectionDetails: ConnectionDetails;
@@ -368,6 +377,9 @@ function VideoConferenceComponent(props: {
   }, [e2eeSetupComplete, room, props.connectionDetails, props.userChoices]);
 
   const lowPowerMode = useLowCPUOptimizer(room);
+
+  // Live notes for Josh's copilot: this browser turns what this person says into text (see lib/useLiveNotes.ts).
+  useLiveNotes({ room, roomName: props.roomName, name: props.userChoices.username, enabled: true });
 
   const handleOnLeave = React.useCallback(() => props.onLeave(), [props.onLeave]);
   const handleError = React.useCallback((error: Error) => {

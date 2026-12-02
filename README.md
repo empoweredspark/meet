@@ -22,7 +22,11 @@ Josh sees it in the **COPILOT** panel on the right of the call (a bottom sheet o
 
 How it's wired: guest's browser → `/api/brief` here → `www.wireddiff.ca/api/call-brief` (with the shared `CALL_KEY`) → Supabase `call_briefs` (project plzoeklatdmybaaajrds; only functions that check the key can touch it). Code for the scan + Claude prompt: `site/src/lib/call-brief.ts` in empoweredspark/neiszner.app. Write-up: `docs/call-now.md` there.
 
-Later: live prompts that update from what's being said (LiveKit agent listening to the call), then live web page mock-ups in the panel.
+**Live prompts:** everyone's own browser turns what they say into text (built-in speech recognition: Chrome, Edge, Safari incl. iPhone; Firefox can't) and sends each sentence to `/api/live`. Guests see a "Live notes are on" line on the join screen; no audio or video is recorded. Every ~15-40 s of new talk Claude (Haiku) writes Josh's next move at the top of the copilot: **what to say, what to ask, what they just revealed**, a flag (buying signal / concern / off track / wrap up) and a one-tap preview idea. "What's been said" shows the running transcript.
+
+**Live previews:** in the copilot, type an idea (or tap the live prompt's idea) and hit **MAKE**. In ~20-40 s Claude designs a one-page mock-up homepage for their business with the fixes applied. Tap the thumbnail to see it big, **OPEN TO SHARE** to put it in its own tab (screen share that tab), or **COPY LINK** to paste `call.wireddiff.ca/preview/<id>` in the call chat. Previews are HTML + CSS only: scripts are stripped and `/preview/<id>` is served with a no-scripts Content-Security-Policy.
+
+Code: `lib/useLiveNotes.ts`, `lib/Copilot.tsx`, `app/api/live`, `app/api/preview`, `app/preview/[id]`. The AI side lives on wireddiff.ca (`site/src/lib/call-live.ts`).
 
 ## Where things live
 | Thing | Where |
