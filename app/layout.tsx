@@ -1,56 +1,44 @@
 import '../styles/globals.css';
 import '@livekit/components-styles';
 import '@livekit/components-styles/prefabs';
+import '../styles/wd.css';
 import type { Metadata, Viewport } from 'next';
+import { Anton, DM_Sans, Anonymous_Pro } from 'next/font/google';
 import { Toaster } from 'react-hot-toast';
 
+const display = Anton({ weight: '400', subsets: ['latin'], variable: '--wd-display', display: 'swap' });
+const body = DM_Sans({ subsets: ['latin'], variable: '--wd-body', display: 'swap' });
+const mono = Anonymous_Pro({ weight: ['400', '700'], subsets: ['latin'], variable: '--wd-mono', display: 'swap' });
+
 export const metadata: Metadata = {
+  metadataBase: new URL('https://call.wireddiff.ca'),
   title: {
-    default: 'LiveKit Meet | Conference app build with LiveKit open source',
-    template: '%s',
+    default: 'Call with Josh · Wired Different',
+    template: '%s · Wired Different',
   },
-  description:
-    'LiveKit is an open source WebRTC project that gives you everything needed to build scalable and real-time audio and/or video experiences in your applications.',
-  twitter: {
-    creator: '@livekitted',
-    site: '@livekitted',
-    card: 'summary_large_image',
-  },
+  description: 'Video calls with Josh at Wired Different. No downloads, no accounts. Tap the link, say hi.',
+  robots: { index: false, follow: false },
   openGraph: {
-    url: 'https://meet.livekit.io',
-    images: [
-      {
-        url: 'https://meet.livekit.io/images/livekit-meet-open-graph.png',
-        width: 2000,
-        height: 1000,
-        type: 'image/png',
-      },
-    ],
-    siteName: 'LiveKit Meet',
+    url: 'https://call.wireddiff.ca',
+    siteName: 'Wired Different',
+    title: 'Call with Josh · Wired Different',
+    description: 'Tap the link, say hi. No downloads, no accounts.',
+    images: [{ url: '/brand/wd-og.png', width: 1200, height: 630, type: 'image/png' }],
   },
+  twitter: { card: 'summary_large_image' },
   icons: {
-    icon: {
-      rel: 'icon',
-      url: '/favicon.ico',
-    },
-    apple: [
-      {
-        rel: 'apple-touch-icon',
-        url: '/images/livekit-apple-touch.png',
-        sizes: '180x180',
-      },
-      { rel: 'mask-icon', url: '/images/livekit-safari-pinned-tab.svg', color: '#070707' },
-    ],
+    icon: { rel: 'icon', url: '/favicon.ico' },
+    apple: [{ rel: 'apple-touch-icon', url: '/brand/apple-touch.png', sizes: '180x180' }],
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#070707',
+  themeColor: '#0a0a0a',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
       <body data-lk-theme="default">
         <Toaster />
         {children}
