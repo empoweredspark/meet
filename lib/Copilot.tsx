@@ -19,8 +19,14 @@ type Brief = {
   pitch?: string;
   watch?: string[];
 };
+type Live = { say?: string; ask?: string; heard?: string; flag?: string; preview?: string; at?: string };
+type Line = { who: 'host' | 'guest'; name?: string; text: string; at?: string };
+type Preview = { id: string; status: 'pending' | 'ready' | 'failed'; idea?: string | null; created_at?: string };
 type Row = {
   status: 'pending' | 'ready' | 'failed' | 'no_site';
+  live?: Live[];
+  transcript?: Line[];
+  previews?: Preview[];
   name?: string | null;
   business?: string | null;
   website?: string | null;
@@ -30,6 +36,13 @@ type Row = {
   booking?: { phone?: string; email?: string; asap?: boolean } | null;
 };
 
+const FLAGS: Record<string, string> = {
+  buying: 'BUYING SIGNAL',
+  concern: 'CONCERN',
+  'off-track': 'OFF TRACK',
+  'wrap-up': 'TIME TO WRAP UP',
+};
+
 export function Copilot({ roomName }: { roomName: string }) {
   const [open, setOpen] = React.useState(true);
   const [row, setRow] = React.useState<Row | null>(null);
@@ -37,6 +50,30 @@ export function Copilot({ roomName }: { roomName: string }) {
   const [asked, setAsked] = React.useState<Record<number, boolean>>({});
   const [said, setSaid] = React.useState<Record<number, boolean>>({});
   const [busy, setBusy] = React.useState(false);
+  const [idea, setIdea] = React.useState('');
+  const [making, setMaking] = React.useState(false);
+  const [showTalk, setShowTalk] = React.useState(false);
+  const [big, setBig] = React.useState<string | null>(null);
+
+  const makePreview = async (what: string) => {
+    setMaking(true);
+    try {
+      const r = await fetch('/api/preview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ room: roomName, idea: what }),
+      });
+      const d = await r.json().catch(() => null);
+      if (d?.ok && d.id) {
+        setRow((cur) =>
+          cur ? { ...cur, previews: [{ id: d.id, status: 'pending', idea: what }, ...(cur.previews ?? [])] } : cur,
+        );
+        setIdea('');
+      }
+    } finally {
+      setMaking(false);
+    }
+  };
 
   const load = React.useCallback(async () => {
     try {
@@ -51,8 +88,8 @@ export function Copilot({ roomName }: { roomName: string }) {
 
   React.useEffect(() => {
     load();
-    const fast = row?.status === 'pending' || !row;
-    const t = setInterval(load, fast ? 4000 : 15000);
+    // Every 4 s: this poll is also the heartbeat that makes new live prompts.
+    const t = setInterval(load, 4000);
     return () => clearInterval(t);
   }, [load, row?.status, row]);
 
@@ -74,6 +111,7 @@ export function Copilot({ roomName }: { roomName: string }) {
   };
 
   const b = row?.brief ?? null;
+  const latest = (row?.live ?? [])[(row?.live ?? []).length - 1];
   const score = row?.score?.score;
 
   if (!open) {
@@ -115,6 +153,29 @@ export function Copilot({ roomName }: { roomName: string }) {
         ) : null}
       </div>
 
+
+      {latest ? (
+        <section className={`wd-cp-live ${latest.flag ? `flag-${latest.flag}` : ''}`}>
+          <h4>
+            <i /> LIVE{latest.flag ? ` · ${FLAGS[latest.flag] ?? latest.flag}` : ''}
+          </h4>
+          {latest.heard ? <p className="wd-cp-heard">Heard: {latest.heard}</p> : null}
+          {latest.say ? <p className="wd-cp-say">“{latest.say}”</p> : null}
+          {latest.ask ? <p className="wd-cp-ask">Ask: {latest.ask}</p> : null}
+          {latest.preview ? (
+            <button className="wd-cp-chip" disabled={making} onClick={() => makePreview(latest.preview ?? '')}>
+              ✦ Preview: {latest.preview}
+            </button>
+          ) : null}
+        </section>
+      ) : (
+        <section className="wd-cp-live idle">
+          <h4>
+            <i /> LIVE
+          </h4>
+          <p className="wd-cp-dim">Prompts show up here once you two start talking.</p>
+        </section>
+      )}
       {row?.status === 'pending' ? (
         <div className="wd-cp-wait">
           <span className="wd-cp-spin" /> Scanning their site + writing your brief… (about a minute)
@@ -182,6 +243,85 @@ export function Copilot({ roomName }: { roomName: string }) {
         </div>
       ) : null}
 
+
+      <section className="wd-cp-prev">
+        <h4>LIVE PREVIEWS</h4>
+        <form
+          className="wd-cp-scan wd-cp-scan-inline"
+          onSubmit={(e) => {
+            e.preventDefault();
+            makePreview(idea.trim());
+          }}
+        >
+          <input
+            className="wd-input"
+            placeholder="Idea (optional): e.g. big Book now button"
+            value={idea}
+            onChange={(e) => setIdea(e.target.value)}
+          />
+          <button className="wd-btn wd-btn-pink" disabled={making} type="submit">
+            {making ? '…' : 'MAKE'}
+          </button>
+        </form>
+        {(row?.previews ?? []).map((p) => (
+          <div key={p.id} className="wd-cp-pv">
+            <div className="wd-cp-pv-top">
+              <span>{p.idea || 'Homepage, redone'}</span>
+              <em className={`st-${p.status}`}>{p.status === 'pending' ? 'designing…' : p.status === 'ready' ? 'ready' : 'failed'}</em>
+            </div>
+            {p.status === 'ready' ? (
+              <>
+                <button className="wd-cp-thumb" onClick={() => setBig(p.id)} aria-label="Open preview big">
+                  <iframe src={`/preview/${p.id}`} sandbox="" title="Preview" tabIndex={-1} loading="lazy" />
+                </button>
+                <div className="wd-row">
+                  <a className="wd-btn wd-btn-ghost" href={`/preview/${p.id}`} target="_blank" rel="noopener noreferrer">
+                    OPEN TO SHARE ↗
+                  </a>
+                  <button
+                    className="wd-btn wd-btn-ghost"
+                    onClick={() => navigator.clipboard?.writeText(`${window.location.origin}/preview/${p.id}`)}
+                  >
+                    COPY LINK
+                  </button>
+                </div>
+              </>
+            ) : null}
+          </div>
+        ))}
+      </section>
+
+      {row?.transcript?.length ? (
+        <section className="wd-cp-talk">
+          <button className="wd-cp-toggle" onClick={() => setShowTalk((v) => !v)}>
+            {showTalk ? '▾' : '▸'} WHAT&apos;S BEEN SAID ({row.transcript.length})
+          </button>
+          {showTalk ? (
+            <ul>
+              {row.transcript.slice(-25).map((l, i) => (
+                <li key={i} className={l.who}>
+                  <b>{l.who === 'host' ? 'You' : l.name || 'Them'}:</b> {l.text}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
+      ) : null}
+
+      {big ? (
+        <div className="wd-cp-big" role="dialog" aria-label="Preview">
+          <div className="wd-cp-big-bar">
+            <span>Preview · share this tab, or copy the link into the chat</span>
+            <a className="wd-btn wd-btn-ghost" href={`/preview/${big}`} target="_blank" rel="noopener noreferrer">
+              NEW TAB ↗
+            </a>
+            <button className="wd-btn wd-btn-pink" onClick={() => setBig(null)}>
+              CLOSE
+            </button>
+          </div>
+          <iframe src={`/preview/${big}`} sandbox="" title="Preview full size" />
+        </div>
+      ) : null}
       <form className="wd-cp-scan" onSubmit={scan}>
         <input
           className="wd-input"
