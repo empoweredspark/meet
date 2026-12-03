@@ -1326,3 +1326,40 @@ html {
   font-weight: 700;
   color: #3ddc6b;
 }
+
+/* Live quote (step 5b): the coach's suggested changes, Accept / ✕, Undo. */
+.wd-cp-sugg {
+  margin-bottom: 10px;
+  padding: 8px;
+  border: 2px solid #2ec4ff;
+  border-radius: 8px;
+}
+.wd-cp-sugg-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  font-size: 13px;
+}
+.wd-cp-sugg-row > span {
+  flex: 1;
+}
+.wd-cp-sugg-row button,
+.wd-cp-undo {
+  font: 700 11px/1 var(--wd-mono), ui-monospace, monospace;
+  padding: 6px 9px;
+  border-radius: 6px;
+  border: 0;
+  background: #39ff88;
+  color: #0b0b12;
+  cursor: pointer;
+}
+.wd-cp-sugg-row button.ghost,
+.wd-cp-undo {
+  background: transparent;
+  color: #9aa0a6;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.wd-cp-undo {
+  margin-top: 8px;
+}

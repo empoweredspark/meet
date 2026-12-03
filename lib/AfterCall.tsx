@@ -34,7 +34,16 @@ type Card = {
   } | null;
   match: Match;
   portal_site_id: string | null;
+  // The final quote from the call: only what Josh accepted (neiszner.app step 5b). Save to CRM puts it in the note.
+  quote?: {
+    lines: { key: string; name: string; qty: number; amount: number; monthly: boolean; from: boolean }[];
+    oneTime: number;
+    monthly: number;
+    from: boolean;
+  } | null;
 };
+
+const dollars = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
 
 const FIELDS: [Field, string][] = [
   ['name', 'NAME'],
@@ -326,6 +335,26 @@ export function AfterCall({ roomName }: { roomName: string }) {
           </section>
         ) : null,
       )}
+
+      {card.quote?.lines.length ? (
+        <section>
+          <h4 className="wd-cp-h">QUOTE FROM THE CALL · SAVE TO CRM KEEPS IT, YOU SEND IT</h4>
+          <ul className="wd-review-list">
+            {card.quote.lines.map((l) => (
+              <li key={l.key}>
+                {l.name}
+                {l.qty > 1 ? ` × ${l.qty}` : ''}: {l.from ? 'from ' : ''}
+                {dollars(l.amount)}
+                {l.monthly ? '/mo' : ''}
+              </li>
+            ))}
+          </ul>
+          <p className="wd-cp-dim">
+            {card.quote.from ? 'Starting at' : 'Total'} {dollars(card.quote.oneTime)}
+            {card.quote.monthly ? ` + ${dollars(card.quote.monthly)}/mo` : ''}
+          </p>
+        </section>
+      ) : null}
 
       <h4 className="wd-cp-h">THEIR DETAILS · CHECK THE YELLOW ONES</h4>
       <div className="wd-after-grid">

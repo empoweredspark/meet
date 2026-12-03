@@ -24,7 +24,18 @@ type Pick = { id: string; title: string; group?: string; why?: string };
 // Auto-prep (neiszner.app step 5a, docs/call-now.md "Auto-prep"): Josh's read and the rough quote.
 type Read = { first_impression?: string; vibe?: string; logo?: string; broken?: string[]; fix?: string[]; talking_points?: string[] };
 type QuoteLine = { key: string; name: string; qty: number; unit: number; amount: number; monthly: boolean; from: boolean; why?: string };
-type Quote = { lines: QuoteLine[]; oneTime: number; monthly: number; from: boolean; assumptions?: string[]; sale?: { on: boolean; ends?: string } };
+// Live quote (step 5b): the coach's suggested changes, waiting for Josh. history.length > 0 means Undo works.
+type Suggestion = { id: string; op: 'add' | 'remove' | 'qty'; name: string; qty: number; delta: number; monthly: boolean; why?: string; status: string };
+type Quote = {
+  lines: QuoteLine[];
+  oneTime: number;
+  monthly: number;
+  from: boolean;
+  assumptions?: string[];
+  sale?: { on: boolean; ends?: string };
+  suggestions?: Suggestion[];
+  history?: unknown[];
+};
 type Live = { say?: string; ask?: string; heard?: string; flag?: string; preview?: string; picks?: Pick[]; at?: string };
 type Line = { who: 'host' | 'guest'; name?: string; text: string; at?: string };
 type Preview = { id: string; status: 'pending' | 'ready' | 'failed'; idea?: string | null; created_at?: string };
@@ -277,7 +288,20 @@ export function Copilot({ roomName }: { roomName: string }) {
         </div>
       ) : null}
       {row?.read ? <ReadPanel read={row.read} /> : null}
-      {row?.quote?.lines?.length ? <QuotePanel quote={row.quote} /> : null}
+      {row?.quote?.lines?.length || row?.quote?.suggestions?.some((x) => x.status === 'pending') ? (
+        <QuotePanel
+          quote={row.quote}
+          act={async (action, id) => {
+            const r = await fetch('/api/quote', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ room: roomName, action, id }),
+            });
+            const d = await r.json().catch(() => null);
+            if (d?.quote) setRow((cur) => (cur ? { ...cur, quote: d.quote } : cur));
+          }}
+        />
+      ) : null}
 
       <section className="wd-cp-prev">
         <h4>LIVE PREVIEWS</h4>
@@ -423,9 +447,40 @@ function ReadPanel({ read }: { read: Read }) {
 }
 
 /** The rough quote: prices from the launch sale, care plans and the rate table, never made up. */
-function QuotePanel({ quote }: { quote: Quote }) {
+function QuotePanel({ quote, act }: { quote: Quote; act: (action: 'accept' | 'dismiss' | 'undo', id?: string) => Promise<void> }) {
+  const [busy, setBusy] = React.useState(false);
+  const go = (action: 'accept' | 'dismiss' | 'undo', id?: string) => {
+    if (busy) return;
+    setBusy(true);
+    void act(action, id).finally(() => setBusy(false));
+  };
+  const waiting = (quote.suggestions ?? []).filter((x) => x.status === 'pending');
+  const signed = (n: number, monthly: boolean) => `${n < 0 ? '−' : '+'}${money(Math.abs(n))}${monthly ? '/mo' : ''}`;
   return (
     <section className="wd-cp-quote">
+      {waiting.length ? (
+        <div className="wd-cp-sugg">
+          <h5>THEY JUST SAID · CHANGE THE QUOTE?</h5>
+          {waiting.map((x) => (
+            <div key={x.id} className="wd-cp-sugg-row">
+              <span>
+                <strong>
+                  {x.op === 'remove' ? 'Remove' : x.op === 'qty' ? 'Make it' : 'Add'} {x.name}
+                  {x.qty > 1 ? ` × ${x.qty}` : ''}
+                </strong>{' '}
+                <span className="wd-cp-dim">{signed(x.delta, x.monthly)}</span>
+                {x.why ? <span className="wd-cp-dim"> · {x.why}</span> : null}
+              </span>
+              <button type="button" disabled={busy} onClick={() => go('accept', x.id)}>
+                Accept
+              </button>
+              <button type="button" disabled={busy} className="ghost" aria-label="Dismiss" onClick={() => go('dismiss', x.id)}>
+                ✕
+              </button>
+            </div>
+          ))}
+        </div>
+      ) : null}
       <h4>ROUGH QUOTE{quote.sale?.on ? ` · LAUNCH PRICES TO ${quote.sale.ends?.toUpperCase() ?? ''}` : ''}</h4>
       <table>
         <tbody>
@@ -454,6 +509,12 @@ function QuotePanel({ quote }: { quote: Quote }) {
         </tfoot>
       </table>
       {quote.assumptions?.length ? <p className="wd-cp-dim">Assumes: {quote.assumptions.join(' · ')}</p> : null}
+      {quote.history?.length ? (
+        <button type="button" className="wd-cp-undo" disabled={busy} onClick={() => go('undo')}>
+          Undo last change
+        </button>
+      ) : null}
+      <p className="wd-cp-dim">The client only sees this on the Quote scene, and only what you accepted.</p>
     </section>
   );
 }
