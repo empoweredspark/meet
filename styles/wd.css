@@ -1386,3 +1386,20 @@ html {
   object-fit: contain !important;
   background: #050505;
 }
+/* Phones: the call buttons fit on one line, Leave always on screen (live-deck 12a). Phone browsers can't share
+   their screen, so that button goes; the others keep their icons and lose some padding. */
+@media (max-width: 600px) {
+  [data-lk-theme='default'] .lk-control-bar {
+    gap: 0.35rem;
+    padding: 0.5rem;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+  [data-lk-theme='default'] .lk-control-bar .lk-button {
+    padding: 0.55rem 0.6rem;
+    min-width: 0;
+  }
+  [data-lk-theme='default'] .lk-control-bar .lk-button[data-lk-source='screen_share'] {
+    display: none;
+  }
+}
