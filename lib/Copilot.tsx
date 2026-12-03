@@ -64,8 +64,31 @@ const FLAGS: Record<string, string> = {
   'wrap-up': 'TIME TO WRAP UP',
 };
 
-export function Copilot({ roomName }: { roomName: string }) {
+// Pop-out (WD Live step 5c, docs/changes/copilot-popout.md): /copilot/<room> shows the copilot on its own, for
+// Josh's right-hand monitor. While it's open it writes a heartbeat here, and the copilot inside the call window
+// folds itself into its tab so the client's video gets the room (both windows share the desk Chrome's storage).
+const POP_KEY = (room: string) => `wd-cp-popout:${room}`;
+const popOpen = (room: string) => Date.now() - Number(window.localStorage.getItem(POP_KEY(room)) ?? 0) < 12_000;
+
+export function Copilot({ roomName, popped = false }: { roomName: string; popped?: boolean }) {
   const [open, setOpen] = React.useState(true);
+  const folded = React.useRef(false);
+  React.useEffect(() => {
+    const beat = () => {
+      if (popped) window.localStorage.setItem(POP_KEY(roomName), String(Date.now()));
+      // Fold once when the pop-out appears; Josh can still open it again here.
+      else if (!folded.current && popOpen(roomName)) {
+        folded.current = true;
+        setOpen(false);
+      } else if (folded.current && !popOpen(roomName)) folded.current = false;
+    };
+    beat();
+    const t = window.setInterval(beat, 4000);
+    return () => {
+      window.clearInterval(t);
+      if (popped) window.localStorage.removeItem(POP_KEY(roomName));
+    };
+  }, [popped, roomName]);
   const [row, setRow] = React.useState<Row | null>(null);
   const [site, setSite] = React.useState('');
   const [asked, setAsked] = React.useState<Record<number, boolean>>({});
@@ -150,9 +173,21 @@ export function Copilot({ roomName }: { roomName: string }) {
         <p className="wd-prompt">
           <b>$</b> copilot <span>→</span> only you see this
         </p>
-        <button className="wd-cp-x" onClick={() => setOpen(false)} aria-label="Hide copilot">
-          ✕
-        </button>
+        {popped ? null : (
+          <>
+            <button
+              className="wd-cp-x"
+              onClick={() => window.open(`/copilot/${encodeURIComponent(roomName)}`, `wd-copilot-${roomName}`, 'popup,width=560,height=900')}
+              aria-label="Pop the copilot out into its own window"
+              title="Pop out"
+            >
+              ⧉
+            </button>
+            <button className="wd-cp-x" onClick={() => setOpen(false)} aria-label="Hide copilot">
+              ✕
+            </button>
+          </>
+        )}
       </header>
 
       <div className="wd-cp-who">
