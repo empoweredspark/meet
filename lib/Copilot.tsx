@@ -20,7 +20,8 @@ type Brief = {
   pitch?: string;
   watch?: string[];
 };
-type Live = { say?: string; ask?: string; heard?: string; flag?: string; preview?: string; at?: string };
+type Pick = { id: string; title: string; group?: string; why?: string };
+type Live = { say?: string; ask?: string; heard?: string; flag?: string; preview?: string; picks?: Pick[]; at?: string };
 type Line = { who: 'host' | 'guest'; name?: string; text: string; at?: string };
 type Preview = { id: string; status: 'pending' | 'ready' | 'failed'; idea?: string | null; created_at?: string };
 type Row = {
@@ -163,6 +164,22 @@ export function Copilot({ roomName }: { roomName: string }) {
           {latest.heard ? <p className="wd-cp-heard">Heard: {latest.heard}</p> : null}
           {latest.say ? <p className="wd-cp-say">“{latest.say}”</p> : null}
           {latest.ask ? <p className="wd-cp-ask">Ask: {latest.ask}</p> : null}
+          {latest.picks?.length ? (
+            // The 3 library pages worth showing right now. They're already loaded on Josh's Stream Deck (AI pick
+            // keys, Dial 4 strip) and in OBS; he puts one on screen from the deck.
+            <ol className="wd-cp-picks" aria-label="AI picks on your Stream Deck">
+              {latest.picks.map((p, i) => (
+                <li key={p.id}>
+                  <b>{i + 1}</b>
+                  <span>
+                    <strong>{p.title}</strong>
+                    {p.group ? <em>{p.group}</em> : null}
+                    {p.why ? <small>{p.why}</small> : null}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : null}
           {latest.preview ? (
             <button className="wd-cp-chip" disabled={making} onClick={() => makePreview(latest.preview ?? '')}>
               ✦ Preview: {latest.preview}
