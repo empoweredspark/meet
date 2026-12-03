@@ -35,7 +35,8 @@ type Row = {
   score?: { score?: number; grade?: string; loadTime?: string | null; platform?: string | null } | null;
   brief?: Brief | null;
   error?: string | null;
-  booking?: { phone?: string; email?: string; asap?: boolean } | null;
+  // notes: what Josh typed when he scheduled the call himself (neiszner.app "Schedule a call", 3 Dec 2026).
+  booking?: { phone?: string; email?: string; asap?: boolean; notes?: string | null; source?: string } | null;
 };
 
 const FLAGS: Record<string, string> = {
@@ -146,6 +147,7 @@ export function Copilot({ roomName }: { roomName: string }) {
             </a>
           ) : null}
           {row?.booking?.phone ? <span className="wd-cp-dim">{row.booking.phone}</span> : null}
+          {row?.booking?.notes ? <p className="wd-cp-notes">{row.booking.notes}</p> : null}
         </div>
         {typeof score === 'number' ? (
           <div className={`wd-cp-score ${score >= 70 ? 'ok' : score >= 50 ? 'mid' : 'low'}`}>
