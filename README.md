@@ -50,6 +50,8 @@ After a real call, Josh's end screen shows a recap card that wireddiff.ca writes
 
 **Copilot pop-out:** `call.wireddiff.ca/copilot/<room>` (or the ⧉ button) shows the copilot in its own window for Josh's right-hand monitor; the copilot in the call window then folds away. The WD Live bridge's `layout` opens it. See `docs/changes/copilot-popout.md`.
 
+**Waiting room:** before Josh is in, the client sees when the call starts, a live countdown, camera and mic checks, and their own website, instead of an empty call. It goes away the moment Josh joins; Josh is recognised by a `wd-host__` identity only the server hands out. See `docs/changes/waiting-room.md`.
+
 ## Where things live
 
 | Thing             | Where                                                                                                                                                                                                                                                                                                                                           |

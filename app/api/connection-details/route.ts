@@ -3,6 +3,8 @@ import { getLiveKitURL } from '@/lib/getLiveKitURL';
 import { ConnectionDetails } from '@/lib/types';
 import { AccessToken, AccessTokenOptions, VideoGrant } from 'livekit-server-sdk';
 import { NextRequest, NextResponse } from 'next/server';
+import { isHost } from '@/lib/server-env';
+import { participantIdentity } from '@/lib/waiting-core';
 
 const API_KEY = process.env.LIVEKIT_API_KEY;
 const API_SECRET = process.env.LIVEKIT_API_SECRET;
@@ -37,9 +39,13 @@ export async function GET(request: NextRequest) {
     if (!randomParticipantPostfix) {
       randomParticipantPostfix = randomString(4);
     }
+    // Josh (host cookie checked here, on the server) gets an identity starting "wd-host__". LiveKit signs it into the
+    // token, so the waiting room and the WD Live bridge can trust it, unlike a name, which anyone can type. A guest
+    // can never get that prefix (waiting room, step 7a).
+    const identity = participantIdentity(participantName, randomParticipantPostfix, await isHost());
     const participantToken = await createParticipantToken(
       {
-        identity: `${participantName}__${randomParticipantPostfix}`,
+        identity,
         name: participantName,
         metadata,
       },

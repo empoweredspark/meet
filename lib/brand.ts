@@ -6,6 +6,8 @@
 import { randomString } from './client-utils';
 
 export const HOST_NAME = 'Josh';
+/** Start of Josh's LiveKit identity. Only /api/connection-details gives it out, and only to the host cookie. */
+export const HOST_IDENTITY = 'wd-host__';
 export const BRAND_PINK = '#ff2e93';
 
 export function slugify(input: string): string {

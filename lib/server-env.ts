@@ -6,6 +6,7 @@
 import { cookies } from 'next/headers';
 
 export const HOST_COOKIE = 'wd_host';
+export { HOST_IDENTITY } from './brand';
 export const hostPass = () => process.env.HOST_PASS ?? '';
 export const callKey = () => process.env.CALL_KEY ?? '';
 export const agentKey = () => process.env.AGENT_KEY ?? '';
