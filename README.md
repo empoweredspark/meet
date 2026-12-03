@@ -46,6 +46,8 @@ After a real call, Josh's end screen shows a recap card that wireddiff.ca writes
 
 **Josh's read and the rough quote:** once the site has prepared the call, the copilot shows YOUR READ (first impression, what's broken, what to bring up) and ROUGH QUOTE (real prices only; the AI just picks items). See `docs/changes/auto-prep.md`.
 
+**Live quote:** when the client changes the scope, the copilot suggests a quote change with **Accept** / **✕**, plus **Undo last change**. The client only sees what Josh accepted. The final quote shows on the recap card. See `docs/changes/live-quote.md`.
+
 ## Where things live
 
 | Thing             | Where                                                                                                                                                                                                                                                                                                                                           |
