@@ -6,6 +6,7 @@ import { DebugMode } from '@/lib/Debug';
 import { KeyboardShortcuts } from '@/lib/KeyboardShortcuts';
 import { RecordingIndicator } from '@/lib/RecordingIndicator';
 import { SettingsMenu } from '@/lib/SettingsMenu';
+import { StartsIn, useWaitingInfo, WaitingOverlay } from '@/lib/Waiting';
 import { ConnectionDetails } from '@/lib/types';
 import {
   formatChatMessageLinks,
@@ -65,6 +66,8 @@ export function PageClientImpl(props: {
       .catch(() => {})
       .finally(() => setHostChecked(true));
   }, []);
+  // Waiting room (step 7a): when the call starts, for the client's join screen.
+  const waitInfo = useWaitingInfo(props.roomName);
   const [website, setWebsite] = React.useState('');
   const [business, setBusiness] = React.useState('');
   const extras = React.useRef({ website: '', business: '', isHost: false });
@@ -240,6 +243,7 @@ export function PageClientImpl(props: {
                         ? 'Host mode: your copilot is on the right. Only you can see it.'
                         : 'Check your camera and mic, add your name, and you\u2019re in.'}
                     </p>
+                    {hostChecked && !isHost ? <StartsIn info={waitInfo} /> : null}
                     {hostChecked && !isHost ? (
                       <div className="wd-extras">
                         <input
@@ -281,6 +285,7 @@ export function PageClientImpl(props: {
             </>
           ) : (
             <VideoConferenceComponent
+              isHost={isHost}
               connectionDetails={connectionDetails}
               userChoices={preJoinChoices}
               roomName={props.roomName}
@@ -301,6 +306,7 @@ export function PageClientImpl(props: {
 
 function VideoConferenceComponent(props: {
   roomName: string;
+  isHost: boolean;
   onLeave: () => void;
   userChoices: LocalUserChoices;
   connectionDetails: ConnectionDetails;
@@ -449,6 +455,7 @@ function VideoConferenceComponent(props: {
         <PracticeTag />
         <DebugMode />
         <RecordingIndicator />
+        {props.isHost ? null : <WaitingOverlay room={props.roomName} />}
       </RoomContext.Provider>
     </div>
   );

@@ -421,6 +421,7 @@ html {
   height: 100%;
 }
 .wd-stage .lk-room-container {
+  position: relative;
   height: 100%;
 }
 .wd-prejoin {
@@ -1402,4 +1403,118 @@ html {
   [data-lk-theme='default'] .lk-control-bar .lk-button[data-lk-source='screen_share'] {
     display: none;
   }
+
+/* ---------- Waiting room (step 7a): before Josh is in. lib/Waiting.tsx ---------- */
+.wd-wait-when {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0.9rem 0 0;
+}
+.wd-wait-when strong {
+  font-family: 'Anton', Impact, sans-serif;
+  font-weight: 400;
+  font-size: 1.9rem;
+  line-height: 1;
+  color: var(--wd-green);
+  font-variant-numeric: tabular-nums;
+}
+.wd-wait-when strong small {
+  font-family: 'Anonymous Pro', ui-monospace, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  color: var(--wd-dim);
+  vertical-align: middle;
+  margin-right: 0.4rem;
+}
+.wd-wait-when strong.now {
+  color: var(--wd-pink);
+  font-size: 1.4rem;
+}
+.wd-wait-when.big strong {
+  font-size: clamp(2.6rem, 7vw, 4.4rem);
+}
+.wd-wait {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 1.5rem;
+  background: radial-gradient(ellipse at top, rgba(255, 46, 147, 0.12), transparent 60%), var(--wd-bg);
+}
+.wd-wait-inner {
+  width: min(720px, 100%);
+  text-align: left;
+}
+.wd-wait-logo {
+  max-height: 56px;
+  max-width: 200px;
+  object-fit: contain;
+  margin-bottom: 1rem;
+}
+.wd-wait-checks {
+  display: flex;
+  gap: 0.6rem;
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+  font-family: 'Anonymous Pro', ui-monospace, monospace;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.wd-wait-checks li {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--wd-pink);
+  color: var(--wd-pink);
+  border-radius: 99px;
+}
+.wd-wait-checks li.ok {
+  border-color: var(--wd-green);
+  color: var(--wd-green);
+}
+.wd-wait-site {
+  margin-top: 1.4rem;
+}
+.wd-wait-site iframe {
+  width: 100%;
+  height: min(46vh, 420px);
+  border: 1px solid var(--wd-line);
+  border-radius: 10px;
+  background: #fff;
+  margin-top: 0.5rem;
+}
+.wd-wait-site-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  padding: 1rem 1.2rem;
+  background: var(--wd-panel);
+  border: 1px solid var(--wd-line);
+  border-radius: 10px;
+  color: #fff;
+  text-decoration: none;
+  font-family: 'Anonymous Pro', ui-monospace, monospace;
+}
+.wd-wait-site-card img {
+  max-height: 40px;
+  max-width: 120px;
+  object-fit: contain;
+}
+.wd-wait-site-card em {
+  margin-left: auto;
+  font-style: normal;
+  color: var(--wd-blue);
+}
+.wd-wait-hide {
+  margin-top: 1.2rem;
+}
+.wd-wait-site-open {
+  display: inline-block;
+  margin-top: 0.4rem;
+  font-family: 'Anonymous Pro', ui-monospace, monospace;
+  font-size: 0.8rem;
+  color: var(--wd-blue);
 }
