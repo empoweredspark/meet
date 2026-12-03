@@ -1380,3 +1380,9 @@ html {
   padding: 24px;
   text-align: center;
 }
+/* Never crop anyone's video: Josh's OBS feed carries posters and text that must show whole on a phone. */
+[data-lk-theme='default'] .lk-participant-tile video,
+[data-lk-theme='default'] .lk-participant-media-video {
+  object-fit: contain !important;
+  background: #050505;
+}
