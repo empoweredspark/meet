@@ -44,6 +44,8 @@ After a real call, Josh's end screen shows a recap card that wireddiff.ca writes
 
 **Scheduled calls:** when Josh schedules a call himself (control centre or the WD app's HQ), his notes show in the copilot under the client's name. See `docs/changes/scheduled-call-notes.md`.
 
+**Josh's read and the rough quote:** once the site has prepared the call, the copilot shows YOUR READ (first impression, what's broken, what to bring up) and ROUGH QUOTE (real prices only; the AI just picks items). See `docs/changes/auto-prep.md`.
+
 ## Where things live
 
 | Thing             | Where                                                                                                                                                                                                                                                                                                                                           |
