@@ -31,6 +31,7 @@ import { useLowCPUOptimizer } from '@/lib/usePerfomanceOptimiser';
 import { companyFromRoom, HOST_NAME } from '@/lib/brand';
 import { Wires } from '@/lib/Wires';
 import { Copilot } from '@/lib/Copilot';
+import { useDeviceInfo } from '@/lib/useDeviceInfo';
 import { useLiveNotes } from '@/lib/useLiveNotes';
 import { PracticeButton, PracticeTag } from '@/lib/Practice';
 import { CallReview } from '@/lib/Review';
@@ -411,6 +412,9 @@ function VideoConferenceComponent(props: {
 
   // Live notes for Josh's copilot: this browser turns what this person says into text (see lib/useLiveNotes.ts).
   useLiveNotes({ room, roomName: props.roomName, name: props.userChoices.username, enabled: true });
+
+  // Phone / tablet / computer and which way it's turned, for Josh's WD Live bridge (see lib/useDeviceInfo.ts).
+  useDeviceInfo(room);
 
   const handleOnLeave = React.useCallback(() => props.onLeave(), [props.onLeave]);
   const handleError = React.useCallback((error: Error) => {

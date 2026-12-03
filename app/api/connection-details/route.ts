@@ -75,6 +75,8 @@ function createParticipantToken(userInfo: AccessTokenOptions, roomName: string) 
     canPublish: true,
     canPublishData: true,
     canSubscribe: true,
+    // Lets the browser set its own device + orientation attributes (lib/useDeviceInfo.ts) for Josh's WD Live bridge.
+    canUpdateOwnMetadata: true,
   };
   at.addGrant(grant);
   return at.toJwt();
