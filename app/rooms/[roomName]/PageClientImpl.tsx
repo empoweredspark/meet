@@ -32,6 +32,7 @@ import { companyFromRoom, HOST_NAME } from '@/lib/brand';
 import { Wires } from '@/lib/Wires';
 import { Copilot } from '@/lib/Copilot';
 import { useDeviceInfo } from '@/lib/useDeviceInfo';
+import { useVirtualCamShape } from '@/lib/useVirtualCamShape';
 import { useLiveNotes } from '@/lib/useLiveNotes';
 import { PracticeButton, PracticeTag } from '@/lib/Practice';
 import { CallReview } from '@/lib/Review';
@@ -415,6 +416,9 @@ function VideoConferenceComponent(props: {
 
   // Phone / tablet / computer and which way it's turned, for Josh's WD Live bridge (see lib/useDeviceInfo.ts).
   useDeviceInfo(room);
+
+  // Josh's OBS virtual camera at its real shape (tall for a phone client), not cropped to 16:9 (see lib/useVirtualCamShape.ts).
+  useVirtualCamShape(room);
 
   const handleOnLeave = React.useCallback(() => props.onLeave(), [props.onLeave]);
   const handleError = React.useCallback((error: Error) => {
