@@ -773,6 +773,49 @@ html {
   font-size: 0.9rem;
   color: rgba(255, 255, 255, 0.85);
 }
+/* AI picks: library pages worth showing now (already on Josh's Stream Deck). Violet = the deck's AI-picks colour. */
+.wd-cp-picks {
+  list-style: none;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.3rem;
+}
+.wd-cp-picks::before {
+  content: 'ON YOUR DECK · AI PICKS';
+  font-family: var(--wd-mono), ui-monospace, monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  color: #b98cff;
+}
+.wd-cp-picks li {
+  display: flex;
+  gap: 0.55rem;
+  align-items: flex-start;
+  padding: 0.35rem 0.5rem;
+  border-left: 3px solid #b98cff;
+  background: rgba(185, 140, 255, 0.08);
+}
+.wd-cp-picks b {
+  font-family: var(--wd-mono), ui-monospace, monospace;
+  color: #b98cff;
+}
+.wd-cp-picks span {
+  display: grid;
+  gap: 0.05rem;
+}
+.wd-cp-picks strong {
+  font-size: 0.85rem;
+}
+.wd-cp-picks em {
+  font-style: normal;
+  font-size: 0.7rem;
+  color: var(--wd-dim);
+}
+.wd-cp-picks small {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.8);
+}
 .wd-cp-chip {
   margin-top: 0.55rem;
   padding: 0.45rem 0.7rem;

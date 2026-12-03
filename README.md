@@ -40,6 +40,8 @@ After a real call, Josh's end screen shows a recap card that wireddiff.ca writes
 
 **Device detection:** each person's browser tells LiveKit whether they're on a phone, tablet or computer, and which way it's turned (participant attributes `device` and `orientation`, kept up to date as they rotate). Josh's WD Live bridge uses this to give phone clients a tall picture in OBS. No button for the client. See `docs/changes/device-detection.md`. Code: `lib/useDeviceInfo.ts`.
 
+**AI picks:** Josh's copilot lists up to 3 pages from his library that the live copilot thinks would help right now, with why. They're on his Stream Deck too. See `docs/changes/ai-picks.md`. Code: `lib/Copilot.tsx`.
+
 ## Where things live
 
 | Thing             | Where                                                                                                                                                                                                                                                                                                                                           |
