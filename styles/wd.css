@@ -1363,3 +1363,20 @@ html {
 .wd-cp-undo {
   margin-top: 8px;
 }
+
+/* Copilot pop-out (step 5c): the copilot fills its own window. */
+.wd-cp-pop {
+  height: 100vh;
+  display: flex;
+}
+.wd-cp-pop .wd-cp {
+  width: 100%;
+  height: 100%;
+  border-left: 0;
+}
+.wd-cp-pop-out {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}

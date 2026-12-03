@@ -48,6 +48,8 @@ After a real call, Josh's end screen shows a recap card that wireddiff.ca writes
 
 **Live quote:** when the client changes the scope, the copilot suggests a quote change with **Accept** / **✕**, plus **Undo last change**. The client only sees what Josh accepted. The final quote shows on the recap card. See `docs/changes/live-quote.md`.
 
+**Copilot pop-out:** `call.wireddiff.ca/copilot/<room>` (or the ⧉ button) shows the copilot in its own window for Josh's right-hand monitor; the copilot in the call window then folds away. The WD Live bridge's `layout` opens it. See `docs/changes/copilot-popout.md`.
+
 ## Where things live
 
 | Thing             | Where                                                                                                                                                                                                                                                                                                                                           |
