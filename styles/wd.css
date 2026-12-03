@@ -1286,3 +1286,14 @@ html {
 .wd-after a:not(.wd-after-match) {
   color: var(--wd-blue);
 }
+
+/* Josh's notes from scheduling the call (neiszner.app "Schedule a call", 3 Dec 2026). */
+.wd-cp-notes {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #cfcabd;
+  white-space: pre-wrap;
+  border-left: 2px solid #ff2e93;
+  padding-left: 8px;
+}

@@ -42,6 +42,8 @@ After a real call, Josh's end screen shows a recap card that wireddiff.ca writes
 
 **AI picks:** Josh's copilot lists up to 3 pages from his library that the live copilot thinks would help right now, with why. They're on his Stream Deck too. See `docs/changes/ai-picks.md`. Code: `lib/Copilot.tsx`.
 
+**Scheduled calls:** when Josh schedules a call himself (control centre or the WD app's HQ), his notes show in the copilot under the client's name. See `docs/changes/scheduled-call-notes.md`.
+
 ## Where things live
 
 | Thing             | Where                                                                                                                                                                                                                                                                                                                                           |
