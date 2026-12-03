@@ -38,6 +38,8 @@ Code: `lib/useLiveNotes.ts`, `lib/Copilot.tsx`, `app/api/live`, `app/api/preview
 
 After a real call, Josh's end screen shows a recap card that wireddiff.ca writes from the call: details to check (yellow), needs, objections, stage and next step, and whether it matches a CRM lead. **Save to CRM**, **Set up their portal** (never sends an invite), **Not a fit** or **Dismiss**. See `docs/changes/after-the-call.md`.
 
+**Device detection:** each person's browser tells LiveKit whether they're on a phone, tablet or computer, and which way it's turned (participant attributes `device` and `orientation`, kept up to date as they rotate). Josh's WD Live bridge uses this to give phone clients a tall picture in OBS. No button for the client. See `docs/changes/device-detection.md`. Code: `lib/useDeviceInfo.ts`.
+
 ## Where things live
 
 | Thing             | Where                                                                                                                                                                                                                                                                                                                                           |

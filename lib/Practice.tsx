@@ -134,7 +134,7 @@ export function PracticeSheet({ onClose }: { onClose: () => void }) {
 /** Inside the call: a "PRACTICE · AI" chip while the AI client is in the room. */
 export function PracticeTag() {
   const people = useRemoteParticipants();
-  const ai = people.find((p) => p.attributes?.[PRACTICE_ATTR] === '1');
+  const ai = people.find((p) => p.isAgent && p.attributes?.[PRACTICE_ATTR] === '1');
   if (!ai) return null;
   const name = (ai.name || 'AI client').replace(/\s*·\s*PRACTICE.*$/i, '');
   return (
