@@ -21,6 +21,10 @@ type Brief = {
   watch?: string[];
 };
 type Pick = { id: string; title: string; group?: string; why?: string };
+// Auto-prep (neiszner.app step 5a, docs/call-now.md "Auto-prep"): Josh's read and the rough quote.
+type Read = { first_impression?: string; vibe?: string; logo?: string; broken?: string[]; fix?: string[]; talking_points?: string[] };
+type QuoteLine = { key: string; name: string; qty: number; unit: number; amount: number; monthly: boolean; from: boolean; why?: string };
+type Quote = { lines: QuoteLine[]; oneTime: number; monthly: number; from: boolean; assumptions?: string[]; sale?: { on: boolean; ends?: string } };
 type Live = { say?: string; ask?: string; heard?: string; flag?: string; preview?: string; picks?: Pick[]; at?: string };
 type Line = { who: 'host' | 'guest'; name?: string; text: string; at?: string };
 type Preview = { id: string; status: 'pending' | 'ready' | 'failed'; idea?: string | null; created_at?: string };
@@ -35,6 +39,9 @@ type Row = {
   score?: { score?: number; grade?: string; loadTime?: string | null; platform?: string | null } | null;
   brief?: Brief | null;
   error?: string | null;
+  prep_status?: 'none' | 'running' | 'ready' | 'failed';
+  read?: Read | null;
+  quote?: Quote | null;
   // notes: what Josh typed when he scheduled the call himself (neiszner.app "Schedule a call", 3 Dec 2026).
   booking?: { phone?: string; email?: string; asap?: boolean; notes?: string | null; source?: string } | null;
 };
@@ -264,6 +271,14 @@ export function Copilot({ roomName }: { roomName: string }) {
       ) : null}
 
 
+      {row?.prep_status === 'running' ? (
+        <div className="wd-cp-wait">
+          <span className="wd-cp-spin" /> Writing your read and a rough quote…
+        </div>
+      ) : null}
+      {row?.read ? <ReadPanel read={row.read} /> : null}
+      {row?.quote?.lines?.length ? <QuotePanel quote={row.quote} /> : null}
+
       <section className="wd-cp-prev">
         <h4>LIVE PREVIEWS</h4>
         <form
@@ -360,5 +375,85 @@ export function Copilot({ roomName }: { roomName: string }) {
         </button>
       </form>
     </aside>
+  );
+}
+
+const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
+
+/** Josh's read: what he's thinking going in (auto-prep). */
+function ReadPanel({ read }: { read: Read }) {
+  return (
+    <section className="wd-cp-read">
+      <h4>YOUR READ</h4>
+      {read.first_impression ? <p className="wd-cp-p">{read.first_impression}</p> : null}
+      {read.vibe ? <p className="wd-cp-dim">Vibe: {read.vibe}</p> : null}
+      {read.logo ? <p className="wd-cp-dim">Logo: {read.logo}</p> : null}
+      {read.broken?.length ? (
+        <>
+          <h5>BROKEN</h5>
+          <ul className="wd-cp-list">
+            {read.broken.map((x, i) => (
+              <li key={i}>{x}</li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {read.fix?.length ? (
+        <>
+          <h5>WE&apos;D FIX</h5>
+          <ul className="wd-cp-list">
+            {read.fix.map((x, i) => (
+              <li key={i}>{x}</li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {read.talking_points?.length ? (
+        <>
+          <h5>BRING UP</h5>
+          <ul className="wd-cp-list">
+            {read.talking_points.map((x, i) => (
+              <li key={i}>{x}</li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+    </section>
+  );
+}
+
+/** The rough quote: prices from the launch sale, care plans and the rate table, never made up. */
+function QuotePanel({ quote }: { quote: Quote }) {
+  return (
+    <section className="wd-cp-quote">
+      <h4>ROUGH QUOTE{quote.sale?.on ? ` · LAUNCH PRICES TO ${quote.sale.ends?.toUpperCase() ?? ''}` : ''}</h4>
+      <table>
+        <tbody>
+          {quote.lines.map((l) => (
+            <tr key={l.key} title={l.why || undefined}>
+              <td>
+                {l.name}
+                {l.qty > 1 ? ` × ${l.qty}` : ''}
+              </td>
+              <td>
+                {l.from ? 'from ' : ''}
+                {money(l.amount)}
+                {l.monthly ? '/mo' : ''}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <td>{quote.from ? 'Starting at' : 'Total'}</td>
+            <td>
+              {money(quote.oneTime)}
+              {quote.monthly ? ` + ${money(quote.monthly)}/mo` : ''}
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+      {quote.assumptions?.length ? <p className="wd-cp-dim">Assumes: {quote.assumptions.join(' · ')}</p> : null}
+    </section>
   );
 }
