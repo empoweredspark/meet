@@ -26,7 +26,9 @@ Computers always count as `desktop`, including touchscreen laptops. Their `orien
 
 - `lib/useDeviceInfo.ts`: `detectDevice()` and the `useDeviceInfo(room)` hook. It re-sends after reconnecting, and listens to `resize`, `orientationchange` and `screen.orientation` change.
 - `app/rooms/[roomName]/PageClientImpl.tsx`: calls `useDeviceInfo(room)`.
-- `app/api/connection-details/route.ts`: tokens now include `canUpdateOwnMetadata: true`. LiveKit needs this before a participant can set its own attributes. It also lets a participant change their own name or metadata, which they could already choose freely when joining.
+- `app/api/connection-details/route.ts`: tokens now include `canUpdateOwnMetadata: true`. LiveKit needs this before a participant can set its own attributes. It also means a guest *could* set any attribute or change their own name, so nothing trusts guest-set attributes for anything that matters:
+  - The practice-call check (`lib/useLiveNotes.ts`, `lib/Practice.tsx`) now also needs `p.isAgent`, which LiveKit sets and a browser can't. Before, a guest could have set `wd_practice=1` and stopped Josh's live notes.
+  - The WD Live bridge ignores `role` and practice attributes: Josh by name, agents by LiveKit's participant kind.
 - `lib/useDeviceInfo.test.ts`: 9 tests with real user agents (iPhone both ways, Pixel, Galaxy Tab, iPad, a real Mac, a Windows touchscreen laptop, a tall desktop window, a phone without `screen.orientation`).
 
 ## Tested
