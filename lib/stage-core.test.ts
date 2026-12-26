@@ -7,12 +7,15 @@ import {
   fit,
   onPage,
   readCmd,
+  readInk,
+  inkWidth,
   readPoints,
   START,
   type Stage,
 } from './stage-core';
 
 const page = { title: 'Home', url: 'https://bellahair.ca/' };
+const PINK = { color: 'pink', size: 4 } as const;
 const run = (s: Stage, ...cs: unknown[]) => cs.reduce<Stage>((a, c) => apply(a, readCmd(c)!), s);
 
 describe('commands', () => {
@@ -96,10 +99,21 @@ describe('faceBox', () => {
 
 describe('pen', () => {
   it('joins up pieces of the same line and drops junk', () => {
-    let s = addPen([], { id: 'a', pts: [[0, 0]] });
-    s = addPen(s, { id: 'a', pts: [[1, 1]] });
-    s = addPen(s, { id: 'b', pts: [[0.5, 0.5]] });
+    let s = addPen([], { id: 'a', pts: [[0, 0]], ink: PINK });
+    s = addPen(s, { id: 'a', pts: [[1, 1]], ink: { color: 'blue', size: 9 } });
+    s = addPen(s, { id: 'b', pts: [[0.5, 0.5]], ink: { color: 'blue', size: 9 } });
     expect(s.map((x) => x.pts.length)).toEqual([2, 1]);
+    // A line keeps the colour it started with.
+    expect(s.map((x) => x.ink.color)).toEqual(['pink', 'blue']);
     expect(readPoints([[0.1, 2], ['x', 1], null, [NaN, 0]])).toEqual([[0.1, 1]]);
+  });
+
+  it('pen colour and thickness', () => {
+    expect(run(START, { do: 'ink', color: 'green' }).ink).toEqual({ color: 'green', size: 4 });
+    expect(run(START, { do: 'ink', size: 99 }).ink).toEqual({ color: 'pink', size: 10 });
+    for (const bad of [{ do: 'ink' }, { do: 'ink', color: 'orange' }, { do: 'ink', size: 'x' }])
+      expect(readCmd(bad)).toBeNull();
+    expect(readInk({ color: 'nope', size: NaN })).toEqual(PINK);
+    expect(inkWidth(10, 1200)).toBeGreaterThan(inkWidth(1, 1200) * 4);
   });
 });

@@ -13,6 +13,7 @@ import toast from 'react-hot-toast';
 import { browserSize, type Cmd, type PageRef, type QuoteView, type Stage } from './stage-core';
 import { type SitePage, typedSite } from './site-links-core';
 import type { StageApi } from './useStage';
+import { InkPicker } from './InkPicker';
 
 export type Pages = { theirs: SitePage[]; mine: SitePage[] };
 
@@ -271,6 +272,9 @@ export function Deck({ api, pages, roomName }: { api: StageApi; pages: Pages; ro
         <button disabled={!on('site')} onClick={() => run({ do: 'clear' })}>
           Clear
         </button>
+        {stage.pen ? (
+          <InkPicker ink={stage.ink} onChange={(c) => run({ do: 'ink', ...c })} />
+        ) : null}
         {stage.via === 'cloud' ? (
           <button
             className={stage.tall ? 'on' : ''}

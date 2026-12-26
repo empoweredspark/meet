@@ -13,7 +13,7 @@
 
 - **My face:** 0 tucks Josh off the edge, about a quarter is small in the corner, all the way up is full screen. It's one picture that slides and grows, never a cut. **Corner** moves it round.
 - **They tap the page:** a pink circle shows on that exact spot for both, with their name, then fades.
-- **Pen:** Josh draws on the page. **Clear** wipes it. It also wipes itself when the page changes or scrolls.
+- **Pen:** Josh draws on the page. While it's on, he can pick from 7 colours (never orange) and set the thickness, on his buttons or his phone. Each line keeps the colour it was drawn in, and looks the same thickness on every screen. **Clear** wipes it. It also wipes itself when the page changes or scrolls.
 - **Send link:** puts the page's address in the chat so they can open it themselves.
 - **On a phone held upright** the page goes across the top and Josh sits under it, instead of over it.
 
@@ -39,3 +39,7 @@ The wire-zip transition files, and the two-pages-side-by-side Tiny Leaf split.
 **Talk nudges** ("Pause.", "Let them talk.") now come from the call page itself (`lib/talk-core.ts`), over Josh's own stage. They used to listen through OBS.
 
 Code: `lib/stage-core.ts` (rules, tested), `lib/useStage.ts` (messages), `lib/Stage.tsx`, `lib/Deck.tsx`, `lib/Remote.tsx`, `lib/Cloud.tsx`, `app/api/show`, `app/api/pages`, `app/remote`.
+
+## Text the AI (26 Dec 2026)
+
+A box at the bottom of the copilot. Josh types and nobody on the call sees or hears it: change the quote ("drop the care plan and take 10% off"), ask something, or say what to keep in mind ("don't push the care plan"). Changes he types land right away, with an **Undo** under the answer. It never makes up a price. `lib/CoachChat.tsx`, `app/api/coach`; the thinking happens in neiszner.app (`docs/call-now.md`, "Type to the coach").
