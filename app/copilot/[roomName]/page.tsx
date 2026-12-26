@@ -12,7 +12,10 @@ export default async function CopilotPopout(props: { params: Promise<{ roomName:
   if (!(await isHost())) {
     return (
       <main className="wd-cp-pop wd-cp-pop-out">
-        <p>Only Josh sees the copilot. Sign this browser in with your host link (call.wireddiff.ca/host?key=…) first, then come back.</p>
+        <p>
+          Only Josh sees the copilot. Sign this browser in at call.wireddiff.ca/host first, then
+          come back.
+        </p>
       </main>
     );
   }

@@ -220,8 +220,8 @@ export function Copilot({ roomName, popped = false }: { roomName: string; popped
           {latest.say ? <p className="wd-cp-say">“{latest.say}”</p> : null}
           {latest.ask ? <p className="wd-cp-ask">Ask: {latest.ask}</p> : null}
           {latest.picks?.length ? (
-            // The 3 library pages worth showing right now. They're already loaded on Josh's Stream Deck (AI pick
-            // keys, Dial 4 strip) and in OBS; he puts one on screen from the deck.
+            // The 3 library pages worth showing right now. Josh puts one on screen from his buttons (My work) or his
+            // Stream Deck.
             <ol className="wd-cp-picks" aria-label="AI picks on your Stream Deck">
               {latest.picks.map((p, i) => (
                 <li key={p.id}>
@@ -549,7 +549,7 @@ function QuotePanel({ quote, act }: { quote: Quote; act: (action: 'accept' | 'di
           Undo last change
         </button>
       ) : null}
-      <p className="wd-cp-dim">The client only sees this on the Quote scene, and only what you accepted.</p>
+      <p className="wd-cp-dim">The client only sees this when you press Quote, and only what you accepted.</p>
     </section>
   );
 }

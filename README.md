@@ -6,13 +6,13 @@ Fork of LiveKit's open source Meet app, rebranded in the Wired Different "Patch 
 ## How Josh uses it
 
 1. Go to **call.wireddiff.ca**, type who the call is with (e.g. "Acme Co"), hit **Make my call link**.
-2. You get a link like `call.wireddiff.ca/josh-x-acme-co-7k2p`. Copy it, text/email it to them.
-3. **Jump in.** They open the link, check camera/mic, type their name, join.
-4. Screen share: the share button in the call bar. Share a single window (not the whole screen) so notifications don't pop up. Shared screens show full-frame with a clean border.
+2. You get a link like `call.wireddiff.ca/josh-x-acme-co-7k2p` and a password for that call. **COPY BOTH**, text/email it to them. Booked calls are listed there too, each with **COPY INVITE**.
+3. **Jump in.** They open the link, type the password and their name, and land in the waiting room. Tap **LET IN**.
+4. Show things with the buttons under the call: their site's pages, your work, be right back, the quote. Same buttons on your phone at **call.wireddiff.ca/remote**. See `docs/changes/call-studio.md`.
 5. When someone leaves they get a "Thanks for the chat" screen with Rejoin and a link to wireddiff.ca.
 
 Links: `/<room>` (short, branded) and `/rooms/<room>` (original) open the same room.
-The 4 random characters at the end keep rooms unguessable. Anyone with the link can join, so don't post links publicly.
+The link alone gets nobody in: every call has its own password and a waiting room. See `docs/changes/call-lock.md`.
 
 ## Copilot (Josh only) and call briefs
 
@@ -20,7 +20,7 @@ When someone joins a call they're asked for their website (and business, optiona
 
 Josh sees it in the **COPILOT** panel on the right of the call (a bottom sheet on phones): their score, a headline, an opener line, **what to fix + exactly what to say**, questions to ask (tap to tick off), the next step to offer, and heads-ups. There's also a box to scan any website on the spot. The other person never sees any of it.
 
-**Turn on host mode once per browser:** open `call.wireddiff.ca/host?key=<HOST_PASS>` (the password is in Vercel env + Josh's password manager). It sets a cookie for a year. `call.wireddiff.ca/host?off` turns it off. In host mode the join screen fills in "Josh" and skips the website questions.
+**Turn on host mode once per browser:** sign in at `call.wireddiff.ca/host` with your host password (in Josh's password manager; `HOST_PASS` in Vercel). It lasts a year. The same page signs you out. In host mode the join screen fills in "Josh" and skips the password and website questions.
 
 How it's wired: guest's browser → `/api/brief` here → `www.wireddiff.ca/api/call-brief` (with the shared `CALL_KEY`) → Supabase `call_briefs` (project plzoeklatdmybaaajrds; only functions that check the key can touch it). Code for the scan + Claude prompt: `site/src/lib/call-brief.ts` in empoweredspark/neiszner.app. Write-up: `docs/call-now.md` there.
 
@@ -38,7 +38,7 @@ Code: `lib/useLiveNotes.ts`, `lib/Copilot.tsx`, `app/api/live`, `app/api/preview
 
 After a real call, Josh's end screen shows a recap card that wireddiff.ca writes from the call: details to check (yellow), needs, objections, stage and next step, and whether it matches a CRM lead. **Save to CRM**, **Set up their portal** (never sends an invite), **Not a fit** or **Dismiss**. See `docs/changes/after-the-call.md`.
 
-**Device detection:** each person's browser tells LiveKit whether they're on a phone, tablet or computer, and which way it's turned (participant attributes `device` and `orientation`, kept up to date as they rotate). Josh's WD Live bridge uses this to give phone clients a tall picture in OBS. No button for the client. See `docs/changes/device-detection.md`. Code: `lib/useDeviceInfo.ts`.
+**Device detection:** each person's browser tells LiveKit whether they're on a phone, tablet or computer, and which way it's turned (participant attributes `device` and `orientation`, kept up to date as they rotate). The call page lays itself out for a phone held upright. No button for the client. See `docs/changes/device-detection.md`. Code: `lib/useDeviceInfo.ts`.
 
 **AI picks:** Josh's copilot lists up to 3 pages from his library that the live copilot thinks would help right now, with why. They're on his Stream Deck too. See `docs/changes/ai-picks.md`. Code: `lib/Copilot.tsx`.
 

@@ -2,14 +2,13 @@
 
 // The branded waiting room (WD Live step 7a, docs/changes/waiting-room.md). What the client sees before Josh is in:
 //   - before joining (on the join screen): when the call starts and a countdown;
-//   - after joining, while Josh isn't in the call yet: "Josh will be right with you", the countdown, their own website
-//     (live, if their site allows being shown in a frame; otherwise a card with their logo and address) and a
-//     reminder that their camera and mic are working.
+//   - after the password, until Josh lets them in: "Josh will be right with you", the countdown and their own website
+//     (live, if their site allows being shown in a frame; otherwise a card with their logo and address).
 // Josh is recognised by his LiveKit identity ("wd-host__…"), which only the server hands out to the host cookie.
-// Once Josh is in, his own picture (the WD Live poster, "be right there", or his camera) takes over.
+// Josh lets them in from his call page, his phone remote or his Stream Deck (lib/Door.tsx).
 
 import React from 'react';
-import { useLocalParticipant, useRemoteParticipants } from '@livekit/components-react';
+import { useRemoteParticipants } from '@livekit/components-react';
 import { HOST_IDENTITY, HOST_NAME } from './brand';
 
 export type WaitingInfo = {
@@ -55,7 +54,9 @@ const clock = (s: number) => {
   const h = Math.floor(a / 3600);
   const m = Math.floor((a % 3600) / 60);
   const r = a % 60;
-  return h ? `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}` : `${m}:${String(r).padStart(2, '0')}`;
+  return h
+    ? `${h}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`
+    : `${m}:${String(r).padStart(2, '0')}`;
 };
 
 /** "Thursday at 2:30 pm", in the visitor's own time zone. */
@@ -114,12 +115,22 @@ function SitePreview({ info }: { info: WaitingInfo }) {
             loading="lazy"
             {...{ credentialless: '' }}
           />
-          <a className="wd-wait-site-open" href={info.website} target="_blank" rel="noreferrer noopener">
+          <a
+            className="wd-wait-site-open"
+            href={info.website}
+            target="_blank"
+            rel="noreferrer noopener"
+          >
             Open {host} ↗
           </a>
         </>
       ) : (
-        <a className="wd-wait-site-card" href={info.website} target="_blank" rel="noreferrer noopener">
+        <a
+          className="wd-wait-site-card"
+          href={info.website}
+          target="_blank"
+          rel="noreferrer noopener"
+        >
           {info.logo ? <img src={info.logo} alt="" /> : null}
           <span>{host}</span>
           <em>Open ↗</em>
@@ -130,38 +141,34 @@ function SitePreview({ info }: { info: WaitingInfo }) {
 }
 
 /**
- * Over the call, for the client only, until Josh is in: the camera and mic check, the countdown and their site.
- * "See my camera" hides it (their own tile is underneath); it comes back for the next call.
+ * The waiting room: the client typed the right password and Josh hasn't let them in yet. Nobody can see or hear them
+ * here, and they can't see or hear anything either; LiveKit itself holds that door, not this page.
  */
 export function WaitingOverlay({ room }: { room: string }) {
   const remotes = useRemoteParticipants();
-  const { microphoneTrack, isMicrophoneEnabled, isCameraEnabled } = useLocalParticipant();
   const info = useWaitingInfo(room);
-  const [hidden, setHidden] = React.useState(false);
   const joshIn = remotes.some((p) => p.identity.startsWith(HOST_IDENTITY));
-  if (joshIn || hidden) return null;
   return (
     <div className="wd-wait" role="status" aria-live="polite">
       <div className="wd-wait-inner">
         {info?.logo ? <img className="wd-wait-logo" src={info.logo} alt="" /> : null}
         <h2 className="wd-h1">
-          {HOST_NAME.toUpperCase()} WILL BE <span className="wd-sticker">RIGHT</span> WITH YOU
+          {joshIn ? (
+            <>
+              {HOST_NAME.toUpperCase()} KNOWS <span className="wd-sticker">YOU&apos;RE</span> HERE
+            </>
+          ) : (
+            <>
+              {HOST_NAME.toUpperCase()} WILL BE <span className="wd-sticker">RIGHT</span> WITH YOU
+            </>
+          )}
         </h2>
         <p className="wd-sub">
-          You&apos;re in the right place{info?.business ? `, ${info.business}` : ''}. Stay on this page: the call starts
-          here as soon as {HOST_NAME} joins.
+          You&apos;re in the right place{info?.business ? `, ${info.business}` : ''}. Stay on this
+          page and {HOST_NAME} will let you in. Your camera and mic stay off until then.
         </p>
-        <StartsIn info={info} big />
-        <ul className="wd-wait-checks">
-          <li className={isCameraEnabled ? 'ok' : ''}>{isCameraEnabled ? 'Camera on' : 'Camera off'}</li>
-          <li className={isMicrophoneEnabled && microphoneTrack ? 'ok' : ''}>
-            {isMicrophoneEnabled && microphoneTrack ? 'Mic on' : 'Mic off'}
-          </li>
-        </ul>
+        {joshIn ? null : <StartsIn info={info} big />}
         {info ? <SitePreview info={info} /> : null}
-        <button type="button" className="wd-btn wd-btn-ghost wd-wait-hide" onClick={() => setHidden(true)}>
-          SEE MY CAMERA
-        </button>
       </div>
     </div>
   );

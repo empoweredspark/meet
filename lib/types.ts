@@ -25,4 +25,8 @@ export type ConnectionDetails = {
   roomName: string;
   participantName: string;
   participantToken: string;
+  /** They typed the right password and Josh hasn't let them in yet. */
+  waiting: boolean;
+  /** Josh's side only: proves a button press came from his remote or Stream Deck. */
+  deckKey?: string;
 };
