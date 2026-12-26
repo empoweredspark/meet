@@ -4,7 +4,7 @@ import { safeSite } from './waiting-core';
 export type SitePage = { id: string; title: string; url: string; group: string; why?: string };
 
 const SKIP =
-  /\.(pdf|jpe?g|png|webp|gif|svg|zip|mp4|ics|xml)$|\/(cart|checkout|account|login|log-in|signin|sign-in|register|wp-admin|wp-login|feed|privacy|terms|cookie|policies|search|tag|author)(\/|$|-)/i;
+  /\.(pdf|jpe?g|png|webp|gif|svg|zip|mp4|ics|xml)$|\/(cart|checkout|account|login|log-in|signin|sign-in|register|wp-admin|wp-login|feed|privacy|legal|terms|cookie|policies|search|tag|author)(\/|$|-)/i;
 const words = (s: string) =>
   s
     .replace(/<[^>]+>/g, ' ')
