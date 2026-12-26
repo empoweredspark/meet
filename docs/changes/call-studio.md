@@ -43,3 +43,13 @@ Code: `lib/stage-core.ts` (rules, tested), `lib/useStage.ts` (messages), `lib/St
 ## Text the AI (26 Dec 2026)
 
 A box at the bottom of the copilot. Josh types and nobody on the call sees or hears it: change the quote ("drop the care plan and take 10% off"), ask something, or say what to keep in mind ("don't push the care plan"). Changes he types land right away, with an **Undo** under the answer. It never makes up a price. `lib/CoachChat.tsx`, `app/api/coach`; the thinking happens in neiszner.app (`docs/call-now.md`, "Type to the coach").
+
+## Desk panel (26 Dec 2026)
+
+`call.wireddiff.ca/desk` is the call on Josh's 12.3" touchscreen (repo `touchkiosk`, which opens it by itself when he joins a call). Three parts: his buttons, the client's view, and the AI with the box to text it.
+
+- **The middle is exactly what the client sees**, and his finger is always the pen. A line drawn there goes to his call page (`draw`, checked by `readDraw`, same key as every other button) and from there to the client. Lines he draws on the call page show on the panel too.
+- **Clients' taps** reach the panel through his call page, because nobody can see that the panel is in the call.
+- **No sound** comes from the panel: it only takes the pictures.
+- Same sign-in as the phone remote (`/host`, once). Without it, it goes to the sign-in page.
+- `lib/Desk.tsx`, `app/desk`, and the joining part shared with the phone in `lib/useRemote.ts`.
