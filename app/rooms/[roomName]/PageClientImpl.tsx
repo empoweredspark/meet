@@ -45,6 +45,7 @@ import { useSetupE2EE } from '@/lib/useSetupE2EE';
 import { useLowCPUOptimizer } from '@/lib/usePerfomanceOptimiser';
 import { companyFromRoom, HOST_NAME } from '@/lib/brand';
 import { Wires } from '@/lib/Wires';
+import { Logo } from '@/lib/Brand27';
 import { Copilot } from '@/lib/Copilot';
 import { useDeviceInfo } from '@/lib/useDeviceInfo';
 import { useLiveNotes } from '@/lib/useLiveNotes';
@@ -167,14 +168,14 @@ export function PageClientImpl(props: {
 
   const title = practice ? (
     <>
-      PRACTICE <em>×</em> AI CLIENT
+      Practice <em>×</em> AI client
     </>
   ) : company ? (
     <>
-      {HOST_NAME.toUpperCase()} <em>×</em> {company.toUpperCase()}
+      {HOST_NAME} <em>×</em> {company}
     </>
   ) : (
-    <>CALL WITH {HOST_NAME.toUpperCase()}</>
+    <>Call with {HOST_NAME}</>
   );
 
   if (left) {
@@ -183,9 +184,7 @@ export function PageClientImpl(props: {
         <Wires />
         <div className="wd-bye">
           <div className="wd-prejoin-inner">
-            <p className="wd-prompt">
-              <b>$</b> call <span>→</span> ended
-            </p>
+            <p className="wd-prompt">Call ended</p>
             <h1 className="wd-h1">
               THANKS FOR THE <span className="wd-sticker">CHAT.</span>
             </h1>
@@ -203,7 +202,7 @@ export function PageClientImpl(props: {
                   setLeft(false);
                 }}
               >
-                REJOIN
+                Rejoin
               </button>
               {isHost ? (
                 <PracticeButton />
@@ -213,7 +212,7 @@ export function PageClientImpl(props: {
                   href="https://wireddiff.ca"
                   style={{ textDecoration: 'none' }}
                 >
-                  WIREDDIFF.CA <span aria-hidden>→</span>
+                  wireddiff.ca <span aria-hidden>→</span>
                 </a>
               )}
             </div>
@@ -231,7 +230,7 @@ export function PageClientImpl(props: {
     <main className="wd-room" data-lk-theme="default">
       <div className="wd-room-bar">
         <a className="wd-room-title" href="https://wireddiff.ca" aria-label="Wired Different">
-          <img src="/brand/wd-icon.png" alt="" width={28} height={28} />
+          <Logo small />
           <span>{title}</span>
         </a>
         <div className="wd-row">
@@ -242,7 +241,7 @@ export function PageClientImpl(props: {
               onClick={() => copyInvite(invite)}
               title="Copies the link and the password together"
             >
-              COPY INVITE{invite ? <span className="wd-pw"> · {invite.password}</span> : null}
+              Copy invite{invite ? <span className="wd-pw"> · {invite.password}</span> : null}
             </button>
           ) : null}
         </div>
@@ -255,9 +254,7 @@ export function PageClientImpl(props: {
               <div className="wd-prejoin">
                 <div className="wd-prejoin-inner">
                   <div className="wd-prejoin-head">
-                    <p className="wd-prompt">
-                      <b>$</b> join <span>→</span> {props.roomName}
-                    </p>
+                    <p className="wd-prompt">Your call with Josh</p>
                     <h1 className="wd-h1">
                       {company ? (
                         <>

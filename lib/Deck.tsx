@@ -226,28 +226,28 @@ export function Deck({ api, pages, roomName }: { api: StageApi; pages: Pages; ro
     <section className="wd-deck" aria-label="Your buttons. Only you see these.">
       <div className="wd-deck-row">
         <button className={on('camera') ? 'on' : ''} onClick={() => run({ do: 'camera' })}>
-          ME
+          Me
         </button>
         <button
           className={on('site') ? 'on' : ''}
           disabled={!stage.page}
           onClick={() => run({ do: 'site' })}
         >
-          WEBSITE
+          Website
         </button>
         <button className={on('brb') ? 'on' : ''} onClick={() => run({ do: 'brb' })}>
-          BE RIGHT BACK
+          Be right back
         </button>
         <button
           className={on('quote') ? 'on' : ''}
           disabled={!stage.quote}
           onClick={() => run({ do: 'quote' })}
         >
-          QUOTE
+          Quote
         </button>
         <span className="wd-deck-gap" />
         <label className="wd-deck-face">
-          <span>MY FACE</span>
+          <span>My face</span>
           <input
             type="range"
             min={0}
@@ -259,17 +259,17 @@ export function Deck({ api, pages, roomName }: { api: StageApi; pages: Pages; ro
           />
         </label>
         <button onClick={() => run({ do: 'corner' })} title="Move your picture to the next corner">
-          CORNER
+          Corner
         </button>
         <button
           className={stage.pen ? 'on' : ''}
           disabled={!on('site')}
           onClick={() => run({ do: 'pen' })}
         >
-          PEN
+          Pen
         </button>
         <button disabled={!on('site')} onClick={() => run({ do: 'clear' })}>
-          CLEAR
+          Clear
         </button>
         {stage.via === 'cloud' ? (
           <button
@@ -277,7 +277,7 @@ export function Deck({ api, pages, roomName }: { api: StageApi; pages: Pages; ro
             onClick={() => run({ do: 'tall' })}
             title="How the site looks on a phone"
           >
-            PHONE VIEW
+            Phone view
           </button>
         ) : null}
       </div>
@@ -299,7 +299,7 @@ export function Deck({ api, pages, roomName }: { api: StageApi; pages: Pages; ro
         <span className="wd-deck-gap" />
         {pages.mine.length ? (
           <button className={all ? 'on' : ''} onClick={() => setAll(!all)}>
-            MY WORK {all ? '▾' : '▸'}
+            My work {all ? '▾' : '▸'}
           </button>
         ) : null}
         <form onSubmit={go}>
@@ -321,7 +321,7 @@ export function Deck({ api, pages, roomName }: { api: StageApi; pages: Pages; ro
           }}
           title="Puts this page's link in the chat, so they can open it themselves"
         >
-          SEND LINK
+          Send link
         </button>
       </div>
       {all

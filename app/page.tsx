@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import { makeRoomName } from '@/lib/brand';
 import { Wires } from '@/lib/Wires';
+import { JoshRing, Logo } from '@/lib/Brand27';
 import { PracticeButton } from '@/lib/Practice';
 import { copyInvite, useInvite } from '@/lib/Door';
 
@@ -57,111 +58,111 @@ export default function Page() {
       <Wires />
       <header className="wd-top">
         <a href="https://wireddiff.ca" className="wd-top-logo" aria-label="Wired Different">
-          <img src="/brand/wd-icon.png" alt="" width={36} height={36} />
-          <span>WIRED DIFFERENT</span>
+          <Logo />
         </a>
         <span className="wd-pill">
-          <i /> CALLS ONLINE
+          <i /> Calls online
         </span>
       </header>
 
-      <section className="wd-card">
-        <p className="wd-prompt">
-          <b>$</b> call <span>→</span> wireddiff
-        </p>
-        <h1 className="wd-h1">
-          LET&apos;S <span className="wd-sticker">TALK.</span>
-        </h1>
-        <p className="wd-sub">
-          Video calls with Josh. No downloads, no accounts. Tap the link, say hi.
-        </p>
+      <div className="wd-split">
+        <section className="wd-card">
+          <p className="wd-prompt">Video calls</p>
+          <h1 className="wd-h1">
+            LET&apos;S <span className="wd-sticker">TALK.</span>
+          </h1>
+          <p className="wd-sub">
+            Video calls with Josh. No downloads, no accounts. Tap the link, say hi.
+          </p>
 
-        {isHost ? <Upcoming /> : null}
-        {!isHost ? null : !room ? (
-          <form onSubmit={create} className="wd-form">
-            <label htmlFor="company" className="wd-label">
-              WHO&apos;S THIS CALL WITH?
+          {isHost ? <Upcoming /> : null}
+          {!isHost ? null : !room ? (
+            <form onSubmit={create} className="wd-form">
+              <label htmlFor="company" className="wd-label">
+                Who&apos;s this call with?
+              </label>
+              <input
+                id="company"
+                className="wd-input"
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+                placeholder="Company or name (optional)"
+                autoComplete="off"
+              />
+              <button type="submit" className="wd-btn wd-btn-pink">
+                Make my call link <span aria-hidden>→</span>
+              </button>
+            </form>
+          ) : (
+            <div className="wd-form">
+              <span className="wd-label">Your call link</span>
+              <div className="wd-link">
+                <code>{link}</code>
+                <button
+                  type="button"
+                  className="wd-btn wd-btn-ghost"
+                  onClick={() => copyInvite(invite)}
+                >
+                  Copy both
+                </button>
+              </div>
+              <span className="wd-label">Password for this call</span>
+              <p className="wd-pw-big">{invite?.password ?? '…'}</p>
+              <p className="wd-hint">
+                Send them the link and the password. They wait until you let them in.
+              </p>
+              <div className="wd-row">
+                <button
+                  type="button"
+                  className="wd-btn wd-btn-pink"
+                  onClick={() => router.push(`/${room}`)}
+                >
+                  Jump in <span aria-hidden>→</span>
+                </button>
+                <button type="button" className="wd-btn wd-btn-ghost" onClick={() => setRoom(null)}>
+                  New link
+                </button>
+              </div>
+            </div>
+          )}
+
+          {isHost ? (
+            <div className="wd-form">
+              <span className="wd-label">Rehearse first (only you see this)</span>
+              <PracticeButton />
+            </div>
+          ) : null}
+
+          {isHost ? (
+            <div className="wd-divider">
+              <span>or</span>
+            </div>
+          ) : null}
+
+          <form onSubmit={onJoin} className="wd-form">
+            <label htmlFor="join" className="wd-label">
+              Got a link from Josh?
             </label>
-            <input
-              id="company"
-              className="wd-input"
-              value={company}
-              onChange={(e) => setCompany(e.target.value)}
-              placeholder="Company or name (optional)"
-              autoComplete="off"
-            />
-            <button type="submit" className="wd-btn wd-btn-pink">
-              MAKE MY CALL LINK <span aria-hidden>→</span>
-            </button>
-          </form>
-        ) : (
-          <div className="wd-form">
-            <span className="wd-label">YOUR CALL LINK</span>
-            <div className="wd-link">
-              <code>{link}</code>
-              <button
-                type="button"
-                className="wd-btn wd-btn-ghost"
-                onClick={() => copyInvite(invite)}
-              >
-                COPY BOTH
-              </button>
-            </div>
-            <span className="wd-label">PASSWORD FOR THIS CALL</span>
-            <p className="wd-pw-big">{invite?.password ?? '…'}</p>
-            <p className="wd-hint">
-              Send them the link and the password. They wait until you let them in.
-            </p>
             <div className="wd-row">
-              <button
-                type="button"
-                className="wd-btn wd-btn-pink"
-                onClick={() => router.push(`/${room}`)}
-              >
-                JUMP IN <span aria-hidden>→</span>
-              </button>
-              <button type="button" className="wd-btn wd-btn-ghost" onClick={() => setRoom(null)}>
-                NEW LINK
+              <input
+                id="join"
+                className="wd-input"
+                value={join}
+                onChange={(e) => setJoin(e.target.value)}
+                placeholder="Paste it here"
+                autoComplete="off"
+              />
+              <button type="submit" className="wd-btn wd-btn-ghost">
+                Join
               </button>
             </div>
-          </div>
-        )}
-
-        {isHost ? (
-          <div className="wd-form">
-            <span className="wd-label">REHEARSE FIRST (ONLY YOU SEE THIS)</span>
-            <PracticeButton />
-          </div>
-        ) : null}
-
-        {isHost ? (
-          <div className="wd-divider">
-            <span>OR</span>
-          </div>
-        ) : null}
-
-        <form onSubmit={onJoin} className="wd-form">
-          <label htmlFor="join" className="wd-label">
-            GOT A LINK FROM JOSH?
-          </label>
-          <div className="wd-row">
-            <input
-              id="join"
-              className="wd-input"
-              value={join}
-              onChange={(e) => setJoin(e.target.value)}
-              placeholder="Paste it here"
-              autoComplete="off"
-            />
-            <button type="submit" className="wd-btn wd-btn-ghost">
-              JOIN
-            </button>
-          </div>
-        </form>
-      </section>
+          </form>
+        </section>
+        <JoshRing />
+      </div>
 
       <footer className="wd-foot">
-        <span>WIRED DIFFERENT · CALGARY</span>
+        <span>Wired Different · Calgary</span>
         <a href="https://wireddiff.ca">wireddiff.ca</a>
         <Link href="/host">{isHost ? 'Signed in' : 'Josh? Sign in'}</Link>
       </footer>
@@ -183,7 +184,7 @@ function Upcoming() {
   if (!calls.length) return null;
   return (
     <div className="wd-form wd-next">
-      <span className="wd-label">COMING UP</span>
+      <span className="wd-label">Coming up</span>
       {calls.map((c) => (
         <div key={c.room} className="wd-next-row">
           <a href={`/${c.room}`}>
@@ -208,7 +209,7 @@ function Upcoming() {
               copyInvite({ link: `https://call.wireddiff.ca/${c.room}`, password: c.password })
             }
           >
-            COPY INVITE
+            Copy invite
           </button>
         </div>
       ))}

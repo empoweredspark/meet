@@ -46,13 +46,13 @@ type Card = {
 const dollars = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
 
 const FIELDS: [Field, string][] = [
-  ['name', 'NAME'],
-  ['business', 'BUSINESS'],
-  ['email', 'EMAIL'],
-  ['phone', 'PHONE'],
-  ['website', 'WEBSITE'],
-  ['role', 'ROLE'],
-  ['address', 'ADDRESS'],
+  ['name', 'Name'],
+  ['business', 'Business'],
+  ['email', 'Email'],
+  ['phone', 'Phone'],
+  ['website', 'Website'],
+  ['role', 'Role'],
+  ['address', 'Address'],
 ];
 const STAGES: [string, string][] = [
   ['new', 'New'],
@@ -67,11 +67,11 @@ const STAGES: [string, string][] = [
 ];
 type ListKey = 'needs' | 'pain_points' | 'budget_hints' | 'objections' | 'promises_made';
 const LISTS: [ListKey, string][] = [
-  ['needs', 'NEEDS'],
-  ['pain_points', 'PAIN POINTS'],
-  ['budget_hints', 'BUDGET HINTS'],
-  ['objections', 'OBJECTIONS'],
-  ['promises_made', 'YOU PROMISED'],
+  ['needs', 'Needs'],
+  ['pain_points', 'Pain points'],
+  ['budget_hints', 'Budget hints'],
+  ['objections', 'Objections'],
+  ['promises_made', 'You promised'],
 ];
 const FROM: Record<Detail['source'], string> = {
   booking: 'from their booking',
@@ -237,7 +237,7 @@ export function AfterCall({ roomName }: { roomName: string }) {
   if (state === 'waiting')
     return (
       <div className="wd-after">
-        <p className="wd-cp-h">AFTER THE CALL</p>
+        <p className="wd-cp-h">After the call</p>
         <p className="wd-hint">Writing the recap from what was said… about 30 seconds.</p>
       </div>
     );
@@ -252,12 +252,12 @@ export function AfterCall({ roomName }: { roomName: string }) {
   if (card.status === 'failed' || !card.recap)
     return (
       <div className="wd-after">
-        <p className="wd-cp-h">AFTER THE CALL</p>
+        <p className="wd-cp-h">After the call</p>
         <p className="wd-hint">
           Couldn’t write the recap (AI on wireddiff.ca needs AI Gateway credit or an Anthropic key).
         </p>
         <button type="button" className="wd-btn wd-btn-ghost" onClick={retry}>
-          TRY AGAIN
+          Try again
         </button>
       </div>
     );
@@ -284,22 +284,22 @@ export function AfterCall({ roomName }: { roomName: string }) {
   return (
     <div className="wd-after wd-review-card">
       <div className="wd-after-top">
-        <p className="wd-cp-h">AFTER THE CALL</p>
+        <p className="wd-cp-h">After the call</p>
         {done ? (
           <a className="wd-after-match ok" href={done.url} target="_blank" rel="noreferrer">
-            {done.created ? 'NEW LEAD' : 'SAVED TO'} #{done.num} {done.business_name.toUpperCase()}{' '}
+            {done.created ? 'New lead' : 'Saved to'} #{done.num} {done.business_name}{' '}
             <span aria-hidden>↗</span>
           </a>
         ) : match && match.not_interested ? (
           <span className="wd-after-match warn">
-            #{match.num} {match.business_name.toUpperCase()} · NOT INTERESTED
+            #{match.num} {match.business_name} · Not interested
           </span>
         ) : useMatch && match ? (
           <a className="wd-after-match" href={match.url} target="_blank" rel="noreferrer">
-            MATCHES #{match.num} {match.business_name.toUpperCase()} <span aria-hidden>↗</span>
+            Matches #{match.num} {match.business_name} <span aria-hidden>↗</span>
           </a>
         ) : (
-          <span className="wd-after-match">NEW LEAD</span>
+          <span className="wd-after-match">New lead</span>
         )}
       </div>
       {!done && match && !match.sure && !match.not_interested ? (
@@ -338,7 +338,7 @@ export function AfterCall({ roomName }: { roomName: string }) {
 
       {card.quote?.lines.length ? (
         <section>
-          <h4 className="wd-cp-h">QUOTE FROM THE CALL · SAVE TO CRM KEEPS IT, YOU SEND IT</h4>
+          <h4 className="wd-cp-h">Quote from the call · Save to CRM keeps it, you send it</h4>
           <ul className="wd-review-list">
             {card.quote.lines.map((l) => (
               <li key={l.key}>
@@ -356,7 +356,7 @@ export function AfterCall({ roomName }: { roomName: string }) {
         </section>
       ) : null}
 
-      <h4 className="wd-cp-h">THEIR DETAILS · CHECK THE YELLOW ONES</h4>
+      <h4 className="wd-cp-h">Their details · Check the yellow ones</h4>
       <div className="wd-after-grid">
         {FIELDS.map(([f, label]) => {
           const d = r.contact[f];
@@ -365,7 +365,7 @@ export function AfterCall({ roomName }: { roomName: string }) {
             <label key={f} className={`wd-after-field${check ? ' check' : ''}`}>
               <span>
                 {label}
-                {d ? <em>{check ? `CHECK · ${FROM[d.source]}` : FROM[d.source]}</em> : null}
+                {d ? <em>{check ? `Check · ${FROM[d.source]}` : FROM[d.source]}</em> : null}
               </span>
               <input
                 className="wd-input"
@@ -383,7 +383,7 @@ export function AfterCall({ roomName }: { roomName: string }) {
 
       <div className="wd-after-grid">
         <label className="wd-after-field">
-          <span>STAGE</span>
+          <span>Stage</span>
           <select className="wd-input" value={stage} onChange={(e) => setStage(e.target.value)}>
             {STAGES.map(([v, l]) => (
               <option key={v} value={v}>
@@ -393,7 +393,7 @@ export function AfterCall({ roomName }: { roomName: string }) {
           </select>
         </label>
         <label className="wd-after-field">
-          <span>FOLLOW UP BY</span>
+          <span>Follow up by</span>
           <input
             className="wd-input"
             type="date"
@@ -402,7 +402,7 @@ export function AfterCall({ roomName }: { roomName: string }) {
           />
         </label>
         <label className="wd-after-field wide">
-          <span>NEXT STEP</span>
+          <span>Next step</span>
           <input className="wd-input" value={next} onChange={(e) => setNext(e.target.value)} />
         </label>
       </div>
@@ -425,7 +425,7 @@ export function AfterCall({ roomName }: { roomName: string }) {
           onClick={() => act('save')}
           disabled={!!busy}
         >
-          {busy === 'save' ? 'SAVING…' : done ? 'SAVE CHANGES' : 'SAVE TO CRM'}{' '}
+          {busy === 'save' ? 'Saving…' : done ? 'Save changes' : 'Save to CRM'}{' '}
           <span aria-hidden>→</span>
         </button>
         {!portal && !card.portal_site_id ? (
@@ -435,7 +435,7 @@ export function AfterCall({ roomName }: { roomName: string }) {
             onClick={() => act('portal')}
             disabled={!!busy}
           >
-            {busy === 'portal' ? 'SETTING UP…' : 'SET UP THEIR PORTAL'}
+            {busy === 'portal' ? 'Setting up…' : 'Set up their portal'}
           </button>
         ) : null}
         {!done ? (
@@ -446,7 +446,7 @@ export function AfterCall({ roomName }: { roomName: string }) {
               onClick={() => act('not_fit')}
               disabled={!!busy}
             >
-              NOT A FIT
+              Not a fit
             </button>
             <button
               type="button"
