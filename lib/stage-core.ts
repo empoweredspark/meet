@@ -12,6 +12,34 @@ export type QuoteView = {
   from: boolean;
 };
 
+// Never orange. White and black so there's always one that shows up on their site.
+export const INKS = [
+  { id: 'pink', hex: '#ff249b' },
+  { id: 'blue', hex: '#00dcff' },
+  { id: 'green', hex: '#00ff7a' },
+  { id: 'yellow', hex: '#fff200' },
+  { id: 'red', hex: '#ff2b2b' },
+  { id: 'white', hex: '#ffffff' },
+  { id: 'black', hex: '#0a0a0b' },
+] as const;
+export type InkId = (typeof INKS)[number]['id'];
+/** size 1 (thin) to 10 (thick). */
+export type Ink = { color: InkId; size: number };
+export const readInk = (raw: unknown): Ink => {
+  const i = raw as Partial<Ink> | null;
+  return {
+    color: INKS.find((k) => k.id === i?.color)?.id ?? 'pink',
+    size:
+      typeof i?.size === 'number' && Number.isFinite(i.size)
+        ? Math.max(1, Math.min(10, Math.round(i.size)))
+        : 4,
+  };
+};
+export const inkHex = (id: InkId) => INKS.find((k) => k.id === id)!.hex;
+/** How wide a line is on this screen. It goes by the page's width, so it looks the same to everyone. */
+export const inkWidth = (size: number, pageW: number) =>
+  Math.max(1.5, pageW * (0.0012 + size * 0.00095));
+
 export type Stage = {
   scene: Scene;
   /** Josh's picture over a page: 0 tucked away, FACE_REST small in the corner, 1 full screen. */
@@ -26,6 +54,8 @@ export type Stage = {
   tall: boolean;
   quote: QuoteView | null;
   pen: boolean;
+  /** The pen's colour and thickness for the next line. Lines already drawn keep theirs. */
+  ink: Ink;
   /** Goes up whenever the pen marks should be wiped. */
   wipe: number;
 };
@@ -42,6 +72,7 @@ export const START: Stage = {
   tall: false,
   quote: null,
   pen: false,
+  ink: { color: 'pink', size: 4 },
   wipe: 0,
 };
 
@@ -65,6 +96,7 @@ export type Cmd =
   | { do: 'face'; to: number }
   | { do: 'face-by'; ticks: number }
   | { do: 'scroll'; ticks: number }
+  | { do: 'ink'; color?: InkId; size?: number }
   | { do: 'show'; page: PageRef };
 
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
@@ -95,6 +127,11 @@ export function readCmd(raw: unknown): Cmd | null {
     return num(c.ticks) === null
       ? null
       : { do: c.do, ticks: Math.max(-20, Math.min(20, c.ticks as number)) };
+  if (c.do === 'ink') {
+    const color = INKS.find((k) => k.id === c.color)?.id;
+    const size = num(c.size) === null ? undefined : readInk({ size: c.size as number }).size;
+    return color || size ? { do: 'ink', ...(color && { color }), ...(size && { size }) } : null;
+  }
   if (c.do === 'show') {
     const p = c.page as Record<string, unknown> | null;
     const u = safeSite(p?.url);
@@ -143,6 +180,8 @@ export function apply(s: Stage, c: Cmd): Stage {
       return { ...s, corner: CORNERS[(CORNERS.indexOf(s.corner) + 1) % 4] };
     case 'pen':
       return s.scene === 'site' ? { ...s, pen: !s.pen } : s;
+    case 'ink':
+      return { ...s, ink: readInk({ ...s.ink, ...c }) };
     case 'clear':
       return { ...s, wipe: s.wipe + 1 };
     case 'tall':
@@ -204,8 +243,8 @@ export function faceBox(
   };
 }
 
-export type Stroke = { id: string; pts: [number, number][] };
-export type PenMsg = { id: string; pts: [number, number][] };
+export type Stroke = { id: string; pts: [number, number][]; ink: Ink };
+export type PenMsg = Stroke;
 
 export function readPoints(raw: unknown, max = 200): [number, number][] {
   if (!Array.isArray(raw)) return [];
@@ -219,8 +258,8 @@ export function readPoints(raw: unknown, max = 200): [number, number][] {
 
 export function addPen(strokes: Stroke[], m: PenMsg): Stroke[] {
   const i = strokes.findIndex((s) => s.id === m.id);
-  if (i < 0) return [...strokes, { id: m.id, pts: m.pts }].slice(-60);
+  if (i < 0) return [...strokes, { id: m.id, pts: m.pts, ink: m.ink }].slice(-60);
   const next = [...strokes];
-  next[i] = { id: m.id, pts: [...next[i].pts, ...m.pts].slice(0, 4000) };
+  next[i] = { ...next[i], pts: [...next[i].pts, ...m.pts].slice(0, 4000) };
   return next;
 }

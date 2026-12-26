@@ -8,6 +8,7 @@ import { RoomContext } from '@livekit/components-react';
 import { Room, RoomEvent } from 'livekit-client';
 import { companyFromRoom } from './brand';
 import { usePages } from './Deck';
+import { InkPicker } from './InkPicker';
 import { Door } from './Door';
 import { START, type Cmd, type Stage } from './stage-core';
 import { isHostId } from './useStage';
@@ -167,6 +168,9 @@ export function Remote({ roomName }: { roomName: string }) {
           </div>
           <Wheel label="Scroll" onTicks={(ticks) => send({ do: 'scroll', ticks })} />
         </div>
+        {stage.pen ? (
+          <InkPicker ink={stage.ink} onChange={(c) => press({ do: 'ink', ...c })} />
+        ) : null}
         <div className="wd-rm-top wd-rm-low">
           <button onClick={() => press({ do: 'corner' })}>Corner</button>
           <button onClick={() => press({ do: 'clear' })}>Clear pen</button>

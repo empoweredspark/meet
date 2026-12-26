@@ -9,6 +9,7 @@
 
 import React from 'react';
 import { CallReview } from './Review';
+import { CoachChat } from './CoachChat';
 
 type Fix = { title: string; why: string; say: string };
 type Brief = {
@@ -26,7 +27,7 @@ type Read = { first_impression?: string; vibe?: string; logo?: string; broken?: 
 type QuoteLine = { key: string; name: string; qty: number; unit: number; amount: number; monthly: boolean; from: boolean; why?: string };
 // Live quote (step 5b): the coach's suggested changes, waiting for Josh. history.length > 0 means Undo works.
 type Suggestion = { id: string; op: 'add' | 'remove' | 'qty'; name: string; qty: number; delta: number; monthly: boolean; why?: string; status: string };
-type Quote = {
+export type Quote = {
   lines: QuoteLine[];
   oneTime: number;
   monthly: number;
@@ -422,7 +423,7 @@ export function Copilot({ roomName, popped = false }: { roomName: string; popped
           <iframe src={`/preview/${big}`} sandbox="" title="Preview full size" />
         </div>
       ) : null}
-      <form className="wd-cp-scan" onSubmit={scan}>
+      <form className="wd-cp-scan wd-cp-site" onSubmit={scan}>
         <input
           className="wd-input"
           placeholder={row?.website ? 'Scan a different site…' : 'Their website, to scan it now'}
@@ -433,11 +434,25 @@ export function Copilot({ roomName, popped = false }: { roomName: string; popped
           Scan
         </button>
       </form>
+      <CoachChat
+        roomName={roomName}
+        onQuote={(quote) => setRow((cur) => (cur ? { ...cur, quote } : cur))}
+        undo={async () => {
+          const r = await fetch('/api/quote', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ room: roomName, action: 'undo' }),
+          });
+          const d = await r.json().catch(() => null);
+          if (d?.quote) setRow((cur) => (cur ? { ...cur, quote: d.quote } : cur));
+          return Boolean(d?.quote);
+        }}
+      />
     </aside>
   );
 }
 
-const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
+const money = (n: number) => `${n < 0 ? '−' : ''}$${Math.abs(Math.round(n)).toLocaleString('en-CA')}`;
 
 /** Josh's read: what he's thinking going in (auto-prep). */
 function ReadPanel({ read }: { read: Read }) {

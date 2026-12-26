@@ -11,6 +11,7 @@ import { StageView } from '@/lib/Stage';
 import { Deck, usePages, useQuote, useShow } from '@/lib/Deck';
 import { copyInvite, Door, useInvite } from '@/lib/Door';
 import { useStage } from '@/lib/useStage';
+import { justThePassword } from '@/lib/invite-text';
 import { TalkNudge } from '@/lib/TalkNudge';
 import { ConnectionDetails } from '@/lib/types';
 import {
@@ -65,6 +66,9 @@ const DOOR_ERRORS: Record<string, string> = {
 };
 const SHOW_SETTINGS_MENU = process.env.NEXT_PUBLIC_SHOW_SETTINGS_MENU == 'true';
 
+// The join button always works: pressing it with something missing blinks the empty box instead of doing nothing.
+const alwaysReady = () => true;
+
 export function PageClientImpl(props: {
   roomName: string;
   serverUrl?: string;
@@ -93,14 +97,48 @@ export function PageClientImpl(props: {
   const [password, setPassword] = React.useState('');
   const [doorError, setDoorError] = React.useState('');
   const passwordBox = React.useRef<HTMLInputElement>(null);
+  // The client's own name box, at the top with the password. (LiveKit's sits under the camera, where nobody saw it.)
+  const [guestName, setGuestName] = React.useState('');
+  const nameBox = React.useRef<HTMLInputElement>(null);
+  // What's missing. `n` goes up on every press, so the boxes blink again each time.
+  const [missing, setMissing] = React.useState({ name: false, password: false, n: 0 });
+  const [knownHere, setKnownHere] = React.useState(false);
   React.useEffect(() => {
-    if (!doorError) return;
+    if (!missing.n) return;
+    const first = missing.name ? nameBox.current : passwordBox.current;
+    first?.focus({ preventScroll: true });
+    first?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    // Pressed again with it still empty: blink again.
+    for (const box of [nameBox.current, passwordBox.current])
+      box?.getAnimations?.().forEach((a) => {
+        a.cancel();
+        a.play();
+      });
+    // Only on a press, not while they type.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [missing.n]);
+  React.useEffect(() => {
+    try {
+      setKnownHere(sessionStorage.getItem(`wd-in:${props.roomName}`) === '1');
+    } catch {
+      /* private mode: they just see the password box as usual */
+    }
+  }, [props.roomName]);
+  React.useEffect(() => {
+    if (!doorError || !passwordBox.current?.value) return;
     passwordBox.current?.scrollIntoView({ block: 'center' });
     passwordBox.current?.focus({ preventScroll: true });
   }, [doorError]);
   const invite = useInvite(props.roomName, isHost);
-  const extras = React.useRef({ website: '', business: '', password: '', isHost: false });
-  extras.current = { website, business, password, isHost };
+  const extras = React.useRef({
+    website: '',
+    business: '',
+    password: '',
+    isHost: false,
+    guestName: '',
+    knownHere: false,
+  });
+  extras.current = { website, business, password, isHost, guestName, knownHere };
 
   const preJoinDefaults = React.useMemo(() => {
     return {
@@ -124,18 +162,31 @@ export function PageClientImpl(props: {
   const handlePreJoinSubmit = React.useCallback(
     async (values: LocalUserChoices) => {
       setDoorError('');
+      const me = extras.current;
+      const name = me.isHost ? values.username : me.guestName.trim();
+      const point = (gone: { name: boolean; password: boolean }) => {
+        setMissing((m) => ({ ...gone, n: m.n + 1 }));
+      };
+      if (!me.isHost) {
+        const gone = { name: !name, password: !me.password.trim() && !me.knownHere };
+        if (gone.name || gone.password) return point(gone);
+      }
       const resp = await fetch(CONN_DETAILS_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           room: props.roomName,
-          name: values.username,
+          name,
           password: extras.current.password,
           region: props.region,
         }),
       }).catch(() => null);
       const data = await resp?.json().catch(() => null);
       if (!resp?.ok || !data?.participantToken) {
+        if (data?.reason === 'password' && !me.password.trim()) {
+          setKnownHere(false);
+          return point({ name: false, password: true });
+        }
         setDoorError(
           DOOR_ERRORS[data?.reason as string] ?? "That didn't go through. Try again in a second.",
         );
@@ -149,13 +200,20 @@ export function PageClientImpl(props: {
           keepalive: true,
           body: JSON.stringify({
             room: props.roomName,
-            name: values.username,
+            name,
             website: extras.current.website,
             business: extras.current.business,
           }),
         }).catch(() => {});
       }
-      setPreJoinChoices(values);
+      try {
+        sessionStorage.setItem(`wd-in:${props.roomName}`, '1');
+      } catch {
+        /* private mode */
+      }
+      setKnownHere(true);
+      setMissing((m) => ({ name: false, password: false, n: m.n }));
+      setPreJoinChoices({ ...values, username: name });
       setConnectionDetails(data);
     },
     [props.roomName, props.region],
@@ -252,7 +310,7 @@ export function PageClientImpl(props: {
             <>
               <Wires />
               <div className="wd-prejoin">
-                <div className="wd-prejoin-inner">
+                <div className={`wd-prejoin-inner${isHost ? '' : ' guest'}`}>
                   <div className="wd-prejoin-head">
                     <p className="wd-prompt">Your call with Josh</p>
                     <h1 className="wd-h1">
@@ -270,13 +328,32 @@ export function PageClientImpl(props: {
                     <p className="wd-sub">
                       {isHost
                         ? 'Host mode: your copilot is on the right. Only you can see it.'
-                        : 'Check your camera and mic, add your name, and you\u2019re in.'}
+                        : 'Add your name and the password, then join.'}
                     </p>
                     {hostChecked && !isHost ? <StartsIn info={waitInfo} /> : null}
                     {hostChecked && !isHost ? (
                       <div className="wd-extras">
                         <input
-                          className="wd-input wd-input-pw"
+                          id="guest-name"
+                          className={`wd-input${missing.name ? ' wd-missing' : ''}`}
+                          placeholder="Your name"
+                          aria-label="Your name"
+                          autoComplete="name"
+                          value={guestName}
+                          ref={nameBox}
+                          aria-invalid={missing.name}
+                          onChange={(e) => {
+                            setGuestName(e.target.value);
+                            setMissing((m) => ({ ...m, name: false }));
+                          }}
+                        />
+                        {missing.name ? (
+                          <p className="wd-missing-say" role="alert">
+                            Add your name here
+                          </p>
+                        ) : null}
+                        <input
+                          className={`wd-input wd-input-pw${missing.password ? ' wd-missing' : ''}`}
                           placeholder="Password (from Josh's message)"
                           aria-label="Call password"
                           autoComplete="off"
@@ -284,9 +361,17 @@ export function PageClientImpl(props: {
                           spellCheck={false}
                           value={password}
                           ref={passwordBox}
-                          aria-invalid={Boolean(doorError)}
-                          onChange={(e) => setPassword(e.target.value)}
+                          aria-invalid={Boolean(doorError) || missing.password}
+                          onChange={(e) => {
+                            setPassword(justThePassword(e.target.value));
+                            setMissing((m) => ({ ...m, password: false }));
+                          }}
                         />
+                        {missing.password ? (
+                          <p className="wd-missing-say" role="alert">
+                            Add the password here. It&apos;s in the message Josh sent you.
+                          </p>
+                        ) : null}
                         {doorError ? (
                           <p className="wd-sheet-err" role="alert">
                             {doorError}
@@ -322,7 +407,16 @@ export function PageClientImpl(props: {
                     onSubmit={handlePreJoinSubmit}
                     onError={handlePreJoinError}
                     userLabel="Your name"
-                    joinLabel="Join the call"
+                    joinLabel={
+                      isHost
+                        ? 'Join the call'
+                        : !guestName.trim()
+                          ? 'Add your name to join'
+                          : !password.trim() && !knownHere
+                            ? 'Add the password to join'
+                            : 'Join the call'
+                    }
+                    onValidate={alwaysReady}
                     micLabel="Mic"
                     camLabel="Camera"
                   />

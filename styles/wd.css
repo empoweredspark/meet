@@ -1828,14 +1828,14 @@ html {
 }
 .wd-st-marks path {
   fill: none;
-  stroke: var(--wd-pink);
-  stroke-width: 6;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .wd-st-marks path.under {
   stroke: rgba(0, 0, 0, 0.55);
-  stroke-width: 10;
+}
+.wd-st-marks path.under.light {
+  stroke: rgba(255, 255, 255, 0.75);
 }
 .wd-st-tap {
   position: absolute;
@@ -2320,4 +2320,198 @@ html {
   .wd-room-title .word {
     display: none;
   }
+}
+
+/* ---------- Something's missing on the join screen: the empty box blinks and says so ---------- */
+.wd-prejoin-inner.guest .lk-username-container input {
+  display: none;
+}
+.wd-input.wd-missing {
+  border-color: var(--wd-pink);
+  background: rgba(255, 36, 155, 0.16);
+  box-shadow: 0 0 0 3px var(--wd-pink);
+  animation:
+    wd-missing 0.5s ease-in-out 4,
+    wd-shake 0.4s ease-out;
+}
+.wd-missing-say {
+  margin: 0;
+  color: #ff62b5;
+  font-weight: 700;
+}
+.wd-missing-say::before {
+  content: '\2191  ';
+}
+@keyframes wd-missing {
+  50% {
+    background: rgba(255, 36, 155, 0.6);
+    box-shadow:
+      0 0 0 5px var(--wd-pink),
+      0 0 40px rgba(255, 36, 155, 0.9);
+  }
+}
+@keyframes wd-shake {
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wd-input.wd-missing {
+    animation: none;
+  }
+}
+
+/* ---------- Pen colours and thickness (lib/InkPicker.tsx) ---------- */
+.wd-ink {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.wd-deck .wd-ink button.wd-ink-dot,
+.wd-rm .wd-ink button.wd-ink-dot {
+  width: 30px;
+  height: 30px;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid #55555a;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.wd-deck .wd-ink button.wd-ink-dot.picked,
+.wd-rm .wd-ink button.wd-ink-dot.picked {
+  border-color: #0d0d0d;
+  box-shadow: 0 0 0 3px #fff;
+}
+.wd-ink label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: 0.4rem;
+  color: var(--wd-dim);
+  font-size: 0.75rem;
+}
+.wd-ink input {
+  width: 110px;
+  accent-color: var(--wd-pink);
+}
+.wd-ink label i {
+  flex: none;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.wd-rm .wd-ink {
+  justify-content: space-between;
+}
+.wd-rm .wd-ink button.wd-ink-dot {
+  width: 38px;
+  height: 38px;
+}
+.wd-rm .wd-ink label {
+  flex: 1 1 100%;
+  margin: 0;
+}
+.wd-rm .wd-ink input {
+  flex: 1;
+}
+
+/* ---------- Text the AI (lib/CoachChat.tsx) ---------- */
+.wd-cp-scan.wd-cp-site {
+  position: static;
+  background: none;
+  padding-bottom: 1rem;
+}
+.wd-chat {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: auto;
+  border-top: 2px solid var(--wd-pink);
+  background: #101012;
+}
+.wd-chat form {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.7rem 1rem calc(0.7rem + env(safe-area-inset-bottom));
+}
+.wd-chat .wd-input {
+  padding: 0.7rem 0.8rem;
+  font-size: 1rem;
+}
+.wd-chat .wd-btn {
+  padding: 0.6rem 0.9rem;
+  font-size: 0.8rem;
+}
+.wd-chat .wd-btn:disabled {
+  opacity: 0.45;
+}
+.wd-chat-list {
+  display: grid;
+  gap: 0.5rem;
+  max-height: 34vh;
+  overflow-y: auto;
+  padding: 0.8rem 1rem 0;
+}
+.wd-chat-msg {
+  justify-self: start;
+  max-width: 90%;
+  padding: 0.55rem 0.75rem;
+  background: #1d1d20;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+.wd-chat-msg p {
+  margin: 0;
+}
+.wd-chat-msg p + p {
+  margin-top: 0.3rem;
+}
+.wd-chat-msg.josh {
+  justify-self: end;
+  background: var(--wd-pink);
+  color: #0a0a0b;
+}
+.wd-chat-msg.bad {
+  box-shadow: inset 3px 0 0 var(--lk-danger, #ff3b4e);
+}
+.wd-chat-msg .did {
+  color: var(--wd-green);
+  font-weight: 700;
+}
+.wd-chat-msg .did.undone {
+  color: var(--wd-dim);
+  text-decoration: line-through;
+}
+.wd-chat-msg .not {
+  color: #fff200;
+}
+.wd-chat-msg button {
+  margin-top: 0.45rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #525255;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.wd-chat-try {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.7rem 1rem 0;
+}
+.wd-chat-try button {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #525255;
+  background: none;
+  color: #c0c0c2;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
 }

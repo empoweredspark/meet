@@ -22,6 +22,7 @@ import {
   addPen,
   apply,
   readCmd,
+  readInk,
   readPoints,
   START,
   type Cmd,
@@ -159,13 +160,13 @@ export function useStage(room: Room, host: boolean, deckKey?: string) {
         }
       } else if (isHostId(from?.identity)) {
         if (topic === 'wd-stage') {
-          const next = { ...START, ...d } as Stage;
+          const next = { ...START, ...d, ink: readInk(d.ink) } as Stage;
           if (next.wipe !== now.current.wipe) setStrokes([]);
           now.current = next;
           setStage(next);
         }
         if (topic === 'wd-pen' && typeof d.id === 'string')
-          setStrokes((s) => addPen(s, { id: d.id, pts: readPoints(d.pts) }));
+          setStrokes((s) => addPen(s, { id: d.id, pts: readPoints(d.pts), ink: readInk(d.ink) }));
       }
     };
     const hello = () => {

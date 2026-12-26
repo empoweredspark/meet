@@ -18,8 +18,11 @@ import {
   browserSize,
   faceBox,
   fit,
+  inkHex,
+  inkWidth,
   onPage,
   type Box,
+  type Ink,
   type Stage as StageState,
 } from './stage-core';
 import { isHostId, type StageApi } from './useStage';
@@ -48,7 +51,8 @@ function useSize(ref: React.RefObject<HTMLElement | null>) {
   return size;
 }
 
-const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
+const money = (n: number) =>
+  `${n < 0 ? '−' : ''}$${Math.abs(Math.round(n)).toLocaleString('en-CA')}`;
 
 function QuoteBoard({ q }: { q: NonNullable<StageState['quote']> }) {
   return (
@@ -172,14 +176,19 @@ export function StageView({
   const faceFull = face.w >= size.w - 1;
 
   // Pointing and drawing, over the page only.
-  const pts = React.useRef<{ id: string; buf: [number, number][]; timer: number } | null>(null);
+  const pts = React.useRef<{
+    id: string;
+    buf: [number, number][];
+    timer: number;
+    ink: Ink;
+  } | null>(null);
   const spot = (e: React.PointerEvent) => {
     const r = ref.current!.getBoundingClientRect();
     return onPage({ x: e.clientX - r.left, y: e.clientY - r.top }, page);
   };
   const flush = () => {
     const p = pts.current;
-    if (p?.buf.length) api.pen({ id: p.id, pts: p.buf.splice(0) });
+    if (p?.buf.length) api.pen({ id: p.id, pts: p.buf.splice(0), ink: p.ink });
   };
   const drawing = host && stage.pen;
   const catching = showing && !faceFull && (drawing || !host || stage.via === 'window');
@@ -191,6 +200,7 @@ export function StageView({
     pts.current = {
       id: Math.random().toString(36).slice(2, 9),
       buf: [p],
+      ink: stage.ink,
       timer: window.setInterval(flush, 50),
     };
   };
@@ -267,8 +277,16 @@ export function StageView({
           <svg style={at(page)} viewBox={`0 0 ${page.w || 1} ${page.h || 1}`} aria-hidden>
             {strokes.map((s) => (
               <g key={s.id}>
-                <path className="under" d={path(s.pts, page)} />
-                <path d={path(s.pts, page)} />
+                <path
+                  className={s.ink.color === 'black' ? 'under light' : 'under'}
+                  d={path(s.pts, page)}
+                  strokeWidth={inkWidth(s.ink.size, page.w) + Math.max(2, page.w * 0.0022)}
+                />
+                <path
+                  d={path(s.pts, page)}
+                  stroke={inkHex(s.ink.color)}
+                  strokeWidth={inkWidth(s.ink.size, page.w)}
+                />
               </g>
             ))}
           </svg>
