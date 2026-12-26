@@ -245,6 +245,14 @@ export function faceBox(
 
 export type Stroke = { id: string; pts: [number, number][]; ink: Ink };
 export type PenMsg = Stroke;
+/** A line drawn on the desk panel, on its way to Josh's call page. */
+export type Draw = { do: 'draw' } & PenMsg;
+export function readDraw(raw: unknown): PenMsg | null {
+  const d = raw as Record<string, unknown> | null;
+  if (d?.do !== 'draw' || typeof d.id !== 'string' || !/^[a-z0-9]{1,16}$/i.test(d.id)) return null;
+  const pts = readPoints(d.pts);
+  return pts.length ? { id: d.id, pts, ink: readInk(d.ink) } : null;
+}
 
 export function readPoints(raw: unknown, max = 200): [number, number][] {
   if (!Array.isArray(raw)) return [];

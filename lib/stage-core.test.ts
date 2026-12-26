@@ -7,6 +7,7 @@ import {
   fit,
   onPage,
   readCmd,
+  readDraw,
   readInk,
   inkWidth,
   readPoints,
@@ -115,5 +116,36 @@ describe('pen', () => {
       expect(readCmd(bad)).toBeNull();
     expect(readInk({ color: 'nope', size: NaN })).toEqual(PINK);
     expect(inkWidth(10, 1200)).toBeGreaterThan(inkWidth(1, 1200) * 4);
+  });
+
+  it('takes a line from the desk panel, and nothing dodgy', () => {
+    expect(
+      readDraw({
+        do: 'draw',
+        id: 'a1',
+        pts: [
+          [0.1, 0.2],
+          [5, -1],
+        ],
+        ink: { color: 'blue', size: 3 },
+      }),
+    ).toEqual({
+      id: 'a1',
+      pts: [
+        [0.1, 0.2],
+        [1, 0],
+      ],
+      ink: { color: 'blue', size: 3 },
+    });
+    for (const bad of [
+      { do: 'draw', id: 'a', pts: [] },
+      { do: 'draw', id: '<b>', pts: [[0, 0]] },
+      { do: 'draw', pts: [[0, 0]] },
+      { do: 'ink' },
+      null,
+    ])
+      expect(readDraw(bad)).toBeNull();
+    // It isn't an ordinary command, so it can't slip through as one.
+    expect(readCmd({ do: 'draw', id: 'a', pts: [[0, 0]] })).toBeNull();
   });
 });

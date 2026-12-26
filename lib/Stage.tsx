@@ -115,12 +115,15 @@ const path = (pts: [number, number][], b: Box) =>
 export function StageView({
   api,
   host,
+  desk = false,
   admin,
   onBrowser,
   onBrowserFail,
 }: {
-  api: StageApi;
+  api: Pick<StageApi, 'stage' | 'taps' | 'strokes' | 'tap' | 'pen'>;
   host: boolean;
+  /** Josh's touch panel: the client's view, and his finger is always the pen. */
+  desk?: boolean;
   admin?: string;
   onBrowser?: (hb: HyperbeamEmbed | null) => void;
   onBrowserFail?: () => void;
@@ -156,7 +159,7 @@ export function StageView({
   const pageShape = stage.via === 'cloud' ? browserSize(stage.tall) : shape;
   const showing = stage.scene === 'site';
   // A phone held upright: the page goes on top at full width and Josh sits under it, bigger, not over the page.
-  const stacked = !host && size.h > size.w * 1.15;
+  const stacked = !host && !desk && size.h > size.w * 1.15;
   const area = stacked && showing ? { w: size.w, h: size.h * 0.62 } : size;
   const page = fit(pageShape, area);
 
@@ -190,7 +193,7 @@ export function StageView({
     const p = pts.current;
     if (p?.buf.length) api.pen({ id: p.id, pts: p.buf.splice(0), ink: p.ink });
   };
-  const drawing = host && stage.pen;
+  const drawing = desk || (host && stage.pen);
   const catching = showing && !faceFull && (drawing || !host || stage.via === 'window');
   const down = (e: React.PointerEvent) => {
     const p = spot(e);

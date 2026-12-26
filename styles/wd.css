@@ -2515,3 +2515,67 @@ html {
   font-size: 0.78rem;
   cursor: pointer;
 }
+
+/* ---------- Desk panel (lib/Desk.tsx): Josh's 12.3" touchscreen, 1440 x 960 ---------- */
+.wd-dk {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr) 350px;
+  gap: 0.8rem;
+  height: 100dvh;
+}
+.wd-dk-side,
+.wd-dk-mid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 0;
+}
+.wd-dk-side header {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+.wd-dk-side .wd-rm-pages {
+  flex: 1;
+  min-height: 0;
+  align-content: start;
+}
+.wd-dk-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #000;
+  border: 1px solid var(--wd-line);
+}
+.wd-dk-stage .wd-st {
+  position: absolute;
+  inset: 0;
+}
+.wd-dk-tools {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) 76px;
+  gap: 0.6rem;
+  height: 190px;
+}
+.wd-dk-tools > div:not(.wd-fader) {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.wd-dk-ai {
+  display: flex;
+  min-height: 0;
+}
+.wd-dk-ai .wd-cp {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--wd-line);
+}
+@media (max-width: 1100px) {
+  .wd-dk {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+  .wd-dk-ai {
+    display: none;
+  }
+}

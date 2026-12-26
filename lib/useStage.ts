@@ -22,6 +22,7 @@ import {
   addPen,
   apply,
   readCmd,
+  readDraw,
   readInk,
   readPoints,
   START,
@@ -125,9 +126,10 @@ export function useStage(room: Room, host: boolean, deckKey?: string) {
     [inside, send, showTap],
   );
   const pen = React.useCallback(
-    (m: PenMsg) => {
+    (m: PenMsg, except?: string) => {
       setStrokes((s) => addPen(s, m));
-      const to = inside();
+      // The desk panel shows the lines too, except the ones it drew itself.
+      const to = [...inside(), ...[...remotes.current.keys()].filter((id) => id !== except)];
       if (to.length) send('wd-pen', { ...m, wipe: now.current.wipe }, to);
     },
     [inside, send],
@@ -145,8 +147,13 @@ export function useStage(room: Room, host: boolean, deckKey?: string) {
       if (!d) return;
       if (topic === 'wd-tap') {
         const [p] = readPoints([[d.x, d.y]]);
-        if (p && from)
-          showTap(p[0], p[1], false, isHostId(from.identity) ? 'Josh' : from.name || 'Guest');
+        if (p && from) {
+          const who = isHostId(from.identity) ? 'Josh' : from.name || 'Guest';
+          showTap(p[0], p[1], false, who);
+          // Clients can't see the desk panel, so their taps get there through here.
+          if (host && !isWaiting(from) && remotes.current.size)
+            send('wd-tap', { x: p[0], y: p[1], who }, [...remotes.current.keys()]);
+        }
       } else if (host) {
         if (topic === 'wd-hello' && from && !isWaiting(from)) share([from.identity]);
         if (topic === 'wd-cmd' && deckKey && d.k === deckKey) {
@@ -155,6 +162,8 @@ export function useStage(room: Room, host: boolean, deckKey?: string) {
             remotes.current.set(d.me, Date.now());
             if (fresh || d.do === 'hello') share([d.me]);
           }
+          const line = readDraw(d);
+          if (line) return pen(line, typeof d.me === 'string' ? d.me : undefined);
           const c = readCmd(d);
           if (c && c.do !== 'hello') run(c);
         }
@@ -201,7 +210,7 @@ export function useStage(room: Room, host: boolean, deckKey?: string) {
       room.off(RoomEvent.Connected, hello);
       room.off(RoomEvent.Reconnected, hello);
     };
-  }, [room, host, deckKey, run, send, share, showTap]);
+  }, [room, host, deckKey, run, send, share, showTap, pen]);
 
   return { stage, taps, strokes, run, patch, tap, pen, effect };
 }
