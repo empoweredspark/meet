@@ -2321,3 +2321,47 @@ html {
     display: none;
   }
 }
+
+/* ---------- Something's missing on the join screen: the empty box blinks and says so ---------- */
+.wd-prejoin-inner.guest .lk-username-container input {
+  display: none;
+}
+.wd-input.wd-missing {
+  border-color: var(--wd-pink);
+  background: rgba(255, 36, 155, 0.16);
+  box-shadow: 0 0 0 3px var(--wd-pink);
+  animation:
+    wd-missing 0.5s ease-in-out 4,
+    wd-shake 0.4s ease-out;
+}
+.wd-missing-say {
+  margin: 0;
+  color: #ff62b5;
+  font-weight: 700;
+}
+.wd-missing-say::before {
+  content: '\2191  ';
+}
+@keyframes wd-missing {
+  50% {
+    background: rgba(255, 36, 155, 0.6);
+    box-shadow:
+      0 0 0 5px var(--wd-pink),
+      0 0 40px rgba(255, 36, 155, 0.9);
+  }
+}
+@keyframes wd-shake {
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wd-input.wd-missing {
+    animation: none;
+  }
+}

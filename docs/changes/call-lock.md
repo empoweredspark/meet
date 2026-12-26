@@ -13,3 +13,7 @@ How a call is locked:
 People signed in to the Wired Different app don't type a password: the app checks who they are and gives them their own pass (`livekit-token` in empoweredspark/wired-different-app).
 
 **The same password is made in empoweredspark/neiszner.app** (`site/src/lib/call-password.ts`) for the emailed invite. Change both together; a test in each repo checks the same example.
+
+## Nobody gets stuck on the join screen (26 Dec 2026)
+
+On the first real test the join button just sat there dull, because the name box was hidden under the camera. Now the name is at the top with the password, the button always works and says what's missing ("Add your name to join"), and pressing it early makes the empty boxes blink and shake with a line saying what to type. Pasting Josh's whole message into the password box keeps just the password (`lib/invite-text.ts`).
