@@ -7,13 +7,26 @@ import { KeyboardShortcuts } from '@/lib/KeyboardShortcuts';
 import { RecordingIndicator } from '@/lib/RecordingIndicator';
 import { SettingsMenu } from '@/lib/SettingsMenu';
 import { StartsIn, useWaitingInfo, WaitingOverlay } from '@/lib/Waiting';
+import { StageView } from '@/lib/Stage';
+import { Deck, usePages, useQuote, useShow } from '@/lib/Deck';
+import { copyInvite, Door, useInvite } from '@/lib/Door';
+import { useStage } from '@/lib/useStage';
+import { TalkNudge } from '@/lib/TalkNudge';
 import { ConnectionDetails } from '@/lib/types';
 import {
+  Chat,
+  ChatToggle,
+  ConnectionStateToast,
+  DisconnectButton,
   formatChatMessageLinks,
+  LayoutContextProvider,
   LocalUserChoices,
   PreJoin,
+  RoomAudioRenderer,
   RoomContext,
-  VideoConference,
+  StartMediaButton,
+  TrackToggle,
+  useCreateLayoutContext,
 } from '@livekit/components-react';
 import {
   ExternalE2EEKeyProvider,
@@ -24,6 +37,7 @@ import {
   DeviceUnsupportedError,
   RoomConnectOptions,
   RoomEvent,
+  Track,
   TrackPublishDefaults,
   VideoCaptureOptions,
 } from 'livekit-client';
@@ -33,7 +47,6 @@ import { companyFromRoom, HOST_NAME } from '@/lib/brand';
 import { Wires } from '@/lib/Wires';
 import { Copilot } from '@/lib/Copilot';
 import { useDeviceInfo } from '@/lib/useDeviceInfo';
-import { useVirtualCamShape } from '@/lib/useVirtualCamShape';
 import { useLiveNotes } from '@/lib/useLiveNotes';
 import { PracticeButton, PracticeTag } from '@/lib/Practice';
 import { CallReview } from '@/lib/Review';
@@ -43,6 +56,12 @@ import toast from 'react-hot-toast';
 
 const CONN_DETAILS_ENDPOINT =
   process.env.NEXT_PUBLIC_CONN_DETAILS_ENDPOINT ?? '/api/connection-details';
+const DOOR_ERRORS: Record<string, string> = {
+  password: "That password isn't right. It's in the message Josh sent you, next to the link.",
+  slow: 'Too many tries. Wait ten minutes, or ask Josh for the password.',
+  name: 'Add your name first.',
+  room: "That call link isn't right. Check the message Josh sent you.",
+};
 const SHOW_SETTINGS_MENU = process.env.NEXT_PUBLIC_SHOW_SETTINGS_MENU == 'true';
 
 export function PageClientImpl(props: {
@@ -70,8 +89,17 @@ export function PageClientImpl(props: {
   const waitInfo = useWaitingInfo(props.roomName);
   const [website, setWebsite] = React.useState('');
   const [business, setBusiness] = React.useState('');
-  const extras = React.useRef({ website: '', business: '', isHost: false });
-  extras.current = { website, business, isHost };
+  const [password, setPassword] = React.useState('');
+  const [doorError, setDoorError] = React.useState('');
+  const passwordBox = React.useRef<HTMLInputElement>(null);
+  React.useEffect(() => {
+    if (!doorError) return;
+    passwordBox.current?.scrollIntoView({ block: 'center' });
+    passwordBox.current?.focus({ preventScroll: true });
+  }, [doorError]);
+  const invite = useInvite(props.roomName, isHost);
+  const extras = React.useRef({ website: '', business: '', password: '', isHost: false });
+  extras.current = { website, business, password, isHost };
 
   const preJoinDefaults = React.useMemo(() => {
     return {
@@ -92,46 +120,50 @@ export function PageClientImpl(props: {
     }
   }, [props.serverUrl]);
 
-  const handlePreJoinSubmit = React.useCallback(async (values: LocalUserChoices) => {
-    setPreJoinChoices(values);
-    if (!extras.current.isHost) {
-      // Fire and forget: the brief is written in the background on wireddiff.ca.
-      fetch('/api/brief', {
+  const handlePreJoinSubmit = React.useCallback(
+    async (values: LocalUserChoices) => {
+      setDoorError('');
+      const resp = await fetch(CONN_DETAILS_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        keepalive: true,
         body: JSON.stringify({
           room: props.roomName,
           name: values.username,
-          website: extras.current.website,
-          business: extras.current.business,
+          password: extras.current.password,
+          region: props.region,
         }),
-      }).catch(() => {});
-    }
-    const url = new URL(CONN_DETAILS_ENDPOINT, window.location.origin);
-    url.searchParams.append('roomName', props.roomName);
-    url.searchParams.append('participantName', values.username);
-    if (props.region) {
-      url.searchParams.append('region', props.region);
-    }
-    const connectionDetailsResp = await fetch(url.toString());
-    const connectionDetailsData = await connectionDetailsResp.json();
-    setConnectionDetails(connectionDetailsData);
-  }, []);
+      }).catch(() => null);
+      const data = await resp?.json().catch(() => null);
+      if (!resp?.ok || !data?.participantToken) {
+        setDoorError(
+          DOOR_ERRORS[data?.reason as string] ?? "That didn't go through. Try again in a second.",
+        );
+        return;
+      }
+      if (!extras.current.isHost) {
+        // Fire and forget: the brief is written in the background on wireddiff.ca.
+        fetch('/api/brief', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          keepalive: true,
+          body: JSON.stringify({
+            room: props.roomName,
+            name: values.username,
+            website: extras.current.website,
+            business: extras.current.business,
+          }),
+        }).catch(() => {});
+      }
+      setPreJoinChoices(values);
+      setConnectionDetails(data);
+    },
+    [props.roomName, props.region],
+  );
   const handlePreJoinError = React.useCallback((e: any) => console.error(e), []);
 
   const practice = isPracticeRoom(props.roomName);
   const company = practice ? null : companyFromRoom(props.roomName);
   const [left, setLeft] = React.useState(false);
-
-  const copyLink = React.useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(`${window.location.origin}/${props.roomName}`);
-      toast.success('Call link copied');
-    } catch {
-      toast.error('Could not copy. Copy it from the address bar.');
-    }
-  }, [props.roomName]);
 
   const title = practice ? (
     <>
@@ -204,15 +236,15 @@ export function PageClientImpl(props: {
         </a>
         <div className="wd-row">
           {isHost ? <PracticeButton small /> : null}
-          {practice ? null : (
+          {isHost && !practice ? (
             <button
-              className="wd-btn wd-btn-ghost"
-              style={{ padding: '0.55rem 0.9rem', fontSize: '0.75rem' }}
-              onClick={copyLink}
+              className="wd-btn wd-btn-ghost wd-btn-s"
+              onClick={() => copyInvite(invite)}
+              title="Copies the link and the password together"
             >
-              COPY LINK
+              COPY INVITE{invite ? <span className="wd-pw"> · {invite.password}</span> : null}
             </button>
-          )}
+          ) : null}
         </div>
       </div>
       <div className="wd-room-body">
@@ -247,6 +279,23 @@ export function PageClientImpl(props: {
                     {hostChecked && !isHost ? (
                       <div className="wd-extras">
                         <input
+                          className="wd-input wd-input-pw"
+                          placeholder="Password (from Josh's message)"
+                          aria-label="Call password"
+                          autoComplete="off"
+                          autoCapitalize="characters"
+                          spellCheck={false}
+                          value={password}
+                          ref={passwordBox}
+                          aria-invalid={Boolean(doorError)}
+                          onChange={(e) => setPassword(e.target.value)}
+                        />
+                        {doorError ? (
+                          <p className="wd-sheet-err" role="alert">
+                            {doorError}
+                          </p>
+                        ) : null}
+                        <input
                           className="wd-input"
                           placeholder="Your website (so Josh can take a look)"
                           inputMode="url"
@@ -266,7 +315,7 @@ export function PageClientImpl(props: {
                     {hostChecked && !isHost ? (
                       <p className="wd-notice">
                         <i /> Live notes are on: what&apos;s said on this call is turned into text
-                        to help Josh follow up. No video or audio is recorded.
+                        and saved to help Josh follow up. No video or audio is recorded.
                       </p>
                     ) : null}
                   </div>
@@ -353,6 +402,7 @@ function VideoConferenceComponent(props: {
   }, [props.userChoices, props.options.hq, props.options.codec]);
 
   const room = React.useMemo(() => new Room(roomOptions), []);
+  const [inside, setInside] = React.useState(!props.connectionDetails.waiting);
 
   React.useEffect(() => {
     if (e2eeEnabled) {
@@ -397,16 +447,6 @@ function VideoConferenceComponent(props: {
         .catch((error) => {
           handleError(error);
         });
-      if (props.userChoices.videoEnabled) {
-        room.localParticipant.setCameraEnabled(true).catch((error) => {
-          handleError(error);
-        });
-      }
-      if (props.userChoices.audioEnabled) {
-        room.localParticipant.setMicrophoneEnabled(true).catch((error) => {
-          handleError(error);
-        });
-      }
     }
     return () => {
       room.off(RoomEvent.Disconnected, handleOnLeave);
@@ -415,16 +455,41 @@ function VideoConferenceComponent(props: {
     };
   }, [e2eeSetupComplete, room, props.connectionDetails, props.userChoices]);
 
+  // Camera and mic only come on once they're really in: Josh and anyone he already let in straight away, everyone
+  // else when he opens the door. LiveKit enforces it; this just waits for the go-ahead.
+  React.useEffect(() => {
+    if (!inside || !e2eeSetupComplete) return;
+    const { videoEnabled, audioEnabled } = props.userChoices;
+    if (videoEnabled) room.localParticipant.setCameraEnabled(true).catch(handleError);
+    if (audioEnabled) room.localParticipant.setMicrophoneEnabled(true).catch(handleError);
+  }, [inside, e2eeSetupComplete, room]); // eslint-disable-line react-hooks/exhaustive-deps
+  React.useEffect(() => {
+    const onPerm = () => {
+      if (inside || !room.localParticipant.permissions?.canPublish) return;
+      setInside(true);
+      // So a reload or a dropped connection doesn't send them back to the waiting room.
+      void fetch('/api/ticket', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ room: props.roomName }),
+      }).catch(() => {});
+    };
+    room.on(RoomEvent.ParticipantPermissionsChanged, onPerm);
+    return () => void room.off(RoomEvent.ParticipantPermissionsChanged, onPerm);
+  }, [room, inside, props.roomName]);
+
   const lowPowerMode = useLowCPUOptimizer(room);
 
   // Live notes for Josh's copilot: this browser turns what this person says into text (see lib/useLiveNotes.ts).
-  useLiveNotes({ room, roomName: props.roomName, name: props.userChoices.username, enabled: true });
+  useLiveNotes({
+    room,
+    roomName: props.roomName,
+    name: props.isHost ? 'Josh' : props.userChoices.username,
+    enabled: inside,
+  });
 
   // Phone / tablet / computer and which way it's turned, for Josh's WD Live bridge (see lib/useDeviceInfo.ts).
   useDeviceInfo(room);
-
-  // Josh's OBS virtual camera at its real shape (tall for a phone client), not cropped to 16:9 (see lib/useVirtualCamShape.ts).
-  useVirtualCamShape(room);
 
   const handleOnLeave = React.useCallback(() => props.onLeave(), [props.onLeave]);
   const handleError = React.useCallback((error: Error) => {
@@ -447,16 +512,114 @@ function VideoConferenceComponent(props: {
   return (
     <div className="lk-room-container">
       <RoomContext.Provider value={room}>
-        <KeyboardShortcuts />
-        <VideoConference
-          chatMessageFormatter={formatChatMessageLinks}
-          SettingsComponent={SHOW_SETTINGS_MENU ? SettingsMenu : undefined}
-        />
-        <PracticeTag />
+        {inside ? (
+          <InCall
+            room={room}
+            roomName={props.roomName}
+            host={props.isHost}
+            deckKey={props.connectionDetails.deckKey}
+          />
+        ) : (
+          <WaitingOverlay room={props.roomName} />
+        )}
         <DebugMode />
         <RecordingIndicator />
-        {props.isHost ? null : <WaitingOverlay room={props.roomName} />}
       </RoomContext.Provider>
     </div>
+  );
+}
+
+/** The call itself: the stage, Josh's buttons under it (his page only), and the camera, mic, chat and leave bar. */
+function InCall(props: { room: Room; roomName: string; host: boolean; deckKey?: string }) {
+  const { room, roomName, host } = props;
+  const api = useStage(room, host, props.deckKey);
+  const layout = useCreateLayoutContext();
+  const panel = layout.widget.state;
+  const canShare =
+    typeof navigator !== 'undefined' && Boolean(navigator.mediaDevices?.getDisplayMedia);
+  return (
+    <LayoutContextProvider value={layout}>
+      <div className="wd-call">
+        <KeyboardShortcuts />
+        <div className="wd-call-main">
+          {host ? (
+            <HostStage api={api} roomName={roomName} />
+          ) : (
+            <StageView api={api} host={false} />
+          )}
+          <PracticeTag />
+          <div className="lk-control-bar wd-bar">
+            <TrackToggle source={Track.Source.Microphone}>Mic</TrackToggle>
+            <TrackToggle source={Track.Source.Camera}>Camera</TrackToggle>
+            {!host && canShare ? (
+              <TrackToggle
+                source={Track.Source.ScreenShare}
+                captureOptions={{ audio: false, selfBrowserSurface: 'exclude' }}
+              >
+                Share screen
+              </TrackToggle>
+            ) : null}
+            <ChatToggle>Chat{panel?.unreadMessages ? ` (${panel.unreadMessages})` : ''}</ChatToggle>
+            {SHOW_SETTINGS_MENU ? (
+              <button
+                className="lk-button"
+                onClick={() => layout.widget.dispatch?.({ msg: 'toggle_settings' })}
+              >
+                Settings
+              </button>
+            ) : null}
+            {host ? (
+              <button
+                className="lk-button wd-remote-btn"
+                title="The same buttons on your phone. Sign in there once at call.wireddiff.ca/host."
+                onClick={() =>
+                  navigator.clipboard
+                    .writeText('https://call.wireddiff.ca/remote')
+                    .then(() =>
+                      toast.success('On your phone, open call.wireddiff.ca/remote (copied)'),
+                    )
+                    .catch(() => toast('On your phone, open call.wireddiff.ca/remote'))
+                }
+              >
+                Phone remote
+              </button>
+            ) : null}
+            <DisconnectButton>Leave</DisconnectButton>
+            <StartMediaButton />
+          </div>
+        </div>
+        <Chat
+          style={{ display: panel?.showChat ? 'grid' : 'none' }}
+          messageFormatter={formatChatMessageLinks}
+        />
+        {SHOW_SETTINGS_MENU && panel?.showSettings ? (
+          <div className="lk-settings-menu-modal">
+            <SettingsMenu />
+          </div>
+        ) : null}
+      </div>
+      <RoomAudioRenderer />
+      <ConnectionStateToast />
+    </LayoutContextProvider>
+  );
+}
+
+function HostStage({ api, roomName }: { api: ReturnType<typeof useStage>; roomName: string }) {
+  const show = useShow(api, roomName);
+  const pages = usePages(roomName, true);
+  useQuote(roomName, api);
+  return (
+    <>
+      <Door roomName={roomName} />
+      <TalkNudge />
+      <StageView
+        api={api}
+        host
+        admin={show.admin}
+        onBrowser={show.onBrowser}
+        onBrowserFail={show.onBrowserFail}
+      />
+      <Deck api={api} pages={pages} roomName={roomName} />
+    </>
   );
 }

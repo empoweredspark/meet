@@ -1,97 +1,91 @@
-import { randomString } from '@/lib/client-utils';
-import { getLiveKitURL } from '@/lib/getLiveKitURL';
-import { ConnectionDetails } from '@/lib/types';
-import { AccessToken, AccessTokenOptions, VideoGrant } from 'livekit-server-sdk';
+import { AccessToken, VideoGrant } from 'livekit-server-sdk';
 import { NextRequest, NextResponse } from 'next/server';
-import { isHost } from '@/lib/server-env';
-import { participantIdentity } from '@/lib/waiting-core';
+import { getLiveKitURL } from '@/lib/getLiveKitURL';
+import type { ConnectionDetails } from '@/lib/types';
+import { callKey, ipOf, isHost, isRoomName, ticketCookie, ticketFor } from '@/lib/server-env';
+import { deckKey, makeLimiter, passwordOk } from '@/lib/password-core';
+import { participantIdentity, REMOTE_IDENTITY } from '@/lib/waiting-core';
+import { randomBytes } from 'node:crypto';
 
-const API_KEY = process.env.LIVEKIT_API_KEY;
-const API_SECRET = process.env.LIVEKIT_API_SECRET;
-const LIVEKIT_URL = process.env.LIVEKIT_URL;
+// The door to a call.   POST { room, name, password?, region?, remote? } -> ConnectionDetails
+//   Josh (host cookie)    straight in.
+//   Josh's phone remote   { remote: true }: invisible, no camera or mic, can only send button presses.
+//   Anyone else           needs this call's password, and then WAITS: their ticket can't see, hear, speak or send
+//                         anything until Josh taps "Let in" (/api/admit). Someone he already let in who reloads the
+//                         page or drops off gets back in without waiting again.
+export const dynamic = 'force-dynamic';
 
-const COOKIE_KEY = 'random-participant-postfix';
+const tries = makeLimiter(10, 10 * 60_000);
+const no = (reason: string, status: number) => NextResponse.json({ ok: false, reason }, { status });
 
-export async function GET(request: NextRequest) {
-  try {
-    // Parse query parameters
-    const roomName = request.nextUrl.searchParams.get('roomName');
-    const participantName = request.nextUrl.searchParams.get('participantName');
-    const metadata = request.nextUrl.searchParams.get('metadata') ?? '';
-    const region = request.nextUrl.searchParams.get('region');
-    if (!LIVEKIT_URL) {
-      throw new Error('LIVEKIT_URL is not defined');
-    }
-    const livekitServerUrl = region ? getLiveKitURL(LIVEKIT_URL, region) : LIVEKIT_URL;
-    let randomParticipantPostfix = request.cookies.get(COOKIE_KEY)?.value;
-    if (livekitServerUrl === undefined) {
-      throw new Error('Invalid region');
-    }
+export async function POST(request: NextRequest) {
+  const { LIVEKIT_API_KEY: key, LIVEKIT_API_SECRET: secret, LIVEKIT_URL } = process.env;
+  if (!LIVEKIT_URL || !key || !secret) return no('off', 503);
+  const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+  const room = body?.room;
+  if (!isRoomName(room)) return no('room', 400);
+  const name = typeof body?.name === 'string' ? body.name.trim().slice(0, 60) : '';
+  const serverUrl =
+    typeof body?.region === 'string'
+      ? (getLiveKitURL(LIVEKIT_URL, body.region) ?? LIVEKIT_URL)
+      : LIVEKIT_URL;
 
-    if (typeof roomName !== 'string') {
-      return new NextResponse('Missing required query parameter: roomName', { status: 400 });
-    }
-    if (participantName === null) {
-      return new NextResponse('Missing required query parameter: participantName', { status: 400 });
-    }
+  const tail = randomBytes(4).toString('hex');
+  const host = await isHost();
+  let identity: string;
+  let grant: VideoGrant;
+  let waiting = false;
+  let extra = {};
+  let ticket: ReturnType<typeof ticketCookie> | null = null;
 
-    // Generate participant token
-    if (!randomParticipantPostfix) {
-      randomParticipantPostfix = randomString(4);
-    }
-    // Josh (host cookie checked here, on the server) gets an identity starting "wd-host__". LiveKit signs it into the
-    // token, so the waiting room and the WD Live bridge can trust it, unlike a name, which anyone can type. A guest
-    // can never get that prefix (waiting room, step 7a).
-    const identity = participantIdentity(participantName, randomParticipantPostfix, await isHost());
-    const participantToken = await createParticipantToken(
-      {
-        identity,
-        name: participantName,
-        metadata,
-      },
-      roomName,
-    );
-
-    // Return connection details
-    const data: ConnectionDetails = {
-      serverUrl: livekitServerUrl,
-      roomName: roomName,
-      participantToken: participantToken,
-      participantName: participantName,
+  if (body?.remote === true) {
+    if (!host) return no('host', 401);
+    identity = `${REMOTE_IDENTITY}${tail}`;
+    grant = { hidden: true, canPublish: false, canPublishData: true, canSubscribe: true };
+    extra = { deckKey: deckKey(callKey(), room) };
+  } else if (host) {
+    identity = participantIdentity(name, tail, true);
+    grant = {
+      canPublish: true,
+      canPublishData: true,
+      canSubscribe: true,
+      canUpdateOwnMetadata: true,
     };
-    return new NextResponse(JSON.stringify(data), {
-      headers: {
-        'Content-Type': 'application/json',
-        'Set-Cookie': `${COOKIE_KEY}=${randomParticipantPostfix}; Path=/; HttpOnly; SameSite=Strict; Secure; Expires=${getCookieExpirationTime()}`,
-      },
-    });
-  } catch (error) {
-    if (error instanceof Error) {
-      return new NextResponse(error.message, { status: 500 });
+    extra = { deckKey: deckKey(callKey(), room) };
+  } else {
+    if (!name) return no('name', 400);
+    const had = await ticketFor(room);
+    if (!had) {
+      const id = `${ipOf(request)}|${room}`;
+      if (tries.blocked(id)) return no('slow', 429);
+      if (!passwordOk(callKey(), room, body?.password)) {
+        tries.miss(id);
+        return no('password', 401);
+      }
+      tries.clear(id);
     }
+    identity = had?.identity ?? participantIdentity(name, tail, false);
+    waiting = !had?.in;
+    ticket = ticketCookie({ room, identity, in: !waiting });
+    grant = {
+      canPublish: !waiting,
+      canPublishData: !waiting,
+      canSubscribe: !waiting,
+      canUpdateOwnMetadata: true,
+    };
   }
-}
 
-function createParticipantToken(userInfo: AccessTokenOptions, roomName: string) {
-  const at = new AccessToken(API_KEY, API_SECRET, userInfo);
-  at.ttl = '5m';
-  const grant: VideoGrant = {
-    room: roomName,
-    roomJoin: true,
-    canPublish: true,
-    canPublishData: true,
-    canSubscribe: true,
-    // Lets the browser set its own device + orientation attributes (lib/useDeviceInfo.ts) for Josh's WD Live bridge.
-    canUpdateOwnMetadata: true,
+  const at = new AccessToken(key, secret, { identity, name: host ? 'Josh' : name, ttl: '5m' });
+  at.addGrant({ room, roomJoin: true, ...grant });
+  const details: ConnectionDetails = {
+    serverUrl,
+    roomName: room,
+    participantToken: await at.toJwt(),
+    participantName: name,
+    waiting,
+    ...extra,
   };
-  at.addGrant(grant);
-  return at.toJwt();
-}
-
-function getCookieExpirationTime(): string {
-  var now = new Date();
-  var time = now.getTime();
-  var expireTime = time + 60 * 120 * 1000;
-  now.setTime(expireTime);
-  return now.toUTCString();
+  const res = NextResponse.json(details, { headers: { 'Cache-Control': 'no-store' } });
+  if (ticket) res.cookies.set(ticket.name, ticket.value, ticket.options);
+  return res;
 }

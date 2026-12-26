@@ -21,16 +21,17 @@ const nextConfig = {
   headers: async () => {
     return [
       {
-        source: '/(.*)',
+        // Not the mock-up previews: the copilot shows those in a frame.
+        source: '/((?!preview/).*)',
         headers: [
           {
             key: 'Cross-Origin-Opener-Policy',
-            value: 'same-origin',
+            // allow-popups: Josh's page buttons keep reusing one spare window when there's no online browser.
+            value: 'same-origin-allow-popups',
           },
-          {
-            key: 'Cross-Origin-Embedder-Policy',
-            value: 'credentialless',
-          },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
         ],
       },
     ];

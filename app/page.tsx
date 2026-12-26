@@ -1,10 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import { makeRoomName } from '@/lib/brand';
 import { Wires } from '@/lib/Wires';
 import { PracticeButton } from '@/lib/Practice';
+import { copyInvite, useInvite } from '@/lib/Door';
 
 function cleanJoin(input: string): string | null {
   const v = input.trim();
@@ -24,7 +26,6 @@ export default function Page() {
   const router = useRouter();
   const [company, setCompany] = useState('');
   const [room, setRoom] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const [join, setJoin] = useState('');
   const [isHost, setIsHost] = useState(false);
   React.useEffect(() => {
@@ -34,22 +35,15 @@ export default function Page() {
       .catch(() => {});
   }, []);
 
-  const link = room ? `${typeof window !== 'undefined' ? window.location.host : 'call.wireddiff.ca'}/${room}` : '';
+  const link = room
+    ? `${typeof window !== 'undefined' ? window.location.host : 'call.wireddiff.ca'}/${room}`
+    : '';
+
+  const invite = useInvite(room ?? '', Boolean(room) && isHost);
 
   const create = (e: React.FormEvent) => {
     e.preventDefault();
-    setCopied(false);
     setRoom(makeRoomName(company));
-  };
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(`https://${link}`);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
-    } catch {
-      /* clipboard blocked; the link is still visible to copy by hand */
-    }
   };
 
   const onJoin = (e: React.FormEvent) => {
@@ -82,7 +76,8 @@ export default function Page() {
           Video calls with Josh. No downloads, no accounts. Tap the link, say hi.
         </p>
 
-        {!room ? (
+        {isHost ? <Upcoming /> : null}
+        {!isHost ? null : !room ? (
           <form onSubmit={create} className="wd-form">
             <label htmlFor="company" className="wd-label">
               WHO&apos;S THIS CALL WITH?
@@ -104,13 +99,25 @@ export default function Page() {
             <span className="wd-label">YOUR CALL LINK</span>
             <div className="wd-link">
               <code>{link}</code>
-              <button type="button" className="wd-btn wd-btn-ghost" onClick={copy}>
-                {copied ? 'COPIED ✓' : 'COPY'}
+              <button
+                type="button"
+                className="wd-btn wd-btn-ghost"
+                onClick={() => copyInvite(invite)}
+              >
+                COPY BOTH
               </button>
             </div>
-            <p className="wd-hint">Text or email this to them. Anyone with the link can join.</p>
+            <span className="wd-label">PASSWORD FOR THIS CALL</span>
+            <p className="wd-pw-big">{invite?.password ?? '…'}</p>
+            <p className="wd-hint">
+              Send them the link and the password. They wait until you let them in.
+            </p>
             <div className="wd-row">
-              <button type="button" className="wd-btn wd-btn-pink" onClick={() => router.push(`/${room}`)}>
+              <button
+                type="button"
+                className="wd-btn wd-btn-pink"
+                onClick={() => router.push(`/${room}`)}
+              >
                 JUMP IN <span aria-hidden>→</span>
               </button>
               <button type="button" className="wd-btn wd-btn-ghost" onClick={() => setRoom(null)}>
@@ -127,9 +134,11 @@ export default function Page() {
           </div>
         ) : null}
 
-        <div className="wd-divider">
-          <span>OR</span>
-        </div>
+        {isHost ? (
+          <div className="wd-divider">
+            <span>OR</span>
+          </div>
+        ) : null}
 
         <form onSubmit={onJoin} className="wd-form">
           <label htmlFor="join" className="wd-label">
@@ -154,7 +163,55 @@ export default function Page() {
       <footer className="wd-foot">
         <span>WIRED DIFFERENT · CALGARY</span>
         <a href="https://wireddiff.ca">wireddiff.ca</a>
+        <Link href="/host">{isHost ? 'Signed in' : 'Josh? Sign in'}</Link>
       </footer>
     </main>
+  );
+}
+
+type Call = { room: string; who: string; startsAt: string | null; password: string };
+
+/** Josh's next booked calls: open one, or copy its link and password together. */
+function Upcoming() {
+  const [calls, setCalls] = useState<Call[]>([]);
+  React.useEffect(() => {
+    fetch('/api/upcoming', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => d?.ok && setCalls(d.calls))
+      .catch(() => {});
+  }, []);
+  if (!calls.length) return null;
+  return (
+    <div className="wd-form wd-next">
+      <span className="wd-label">COMING UP</span>
+      {calls.map((c) => (
+        <div key={c.room} className="wd-next-row">
+          <a href={`/${c.room}`}>
+            <b>{c.who}</b>
+            <small>
+              {c.startsAt
+                ? new Date(c.startsAt).toLocaleString('en-CA', {
+                    weekday: 'short',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    timeZone: 'America/Edmonton',
+                  })
+                : 'No time set'}
+            </small>
+          </a>
+          <button
+            type="button"
+            className="wd-btn wd-btn-ghost wd-btn-s"
+            onClick={() =>
+              copyInvite({ link: `https://call.wireddiff.ca/${c.room}`, password: c.password })
+            }
+          >
+            COPY INVITE
+          </button>
+        </div>
+      ))}
+    </div>
   );
 }

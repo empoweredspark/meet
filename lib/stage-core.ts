@@ -1,0 +1,226 @@
+// The call's "stage": what the client sees. Josh's call page holds it, and his buttons, phone remote and Stream Deck
+// all change it by sending the same small commands. Pure rules, tested in lib/stage-core.test.ts.
+import { safeSite } from './waiting-core';
+
+export type Scene = 'camera' | 'site' | 'brb' | 'quote';
+export type Corner = 'br' | 'bl' | 'tl' | 'tr';
+export type PageRef = { title: string; url: string };
+export type QuoteView = {
+  lines: { name: string; qty: number; amount: number; monthly: boolean; from: boolean }[];
+  oneTime: number;
+  monthly: number;
+  from: boolean;
+};
+
+export type Stage = {
+  scene: Scene;
+  /** Josh's picture over a page: 0 tucked away, FACE_REST small in the corner, 1 full screen. */
+  face: number;
+  corner: Corner;
+  page: PageRef | null;
+  /** How the page gets to the client: the online browser, or a window Josh shares. */
+  via: 'cloud' | 'window' | null;
+  /** The online browser's viewing address (view only: control needs Josh's token). */
+  embed: string | null;
+  /** The website at phone size instead of computer size. */
+  tall: boolean;
+  quote: QuoteView | null;
+  pen: boolean;
+  /** Goes up whenever the pen marks should be wiped. */
+  wipe: number;
+};
+
+export const FACE_REST = 0.24;
+export const FACE_STEP = 0.06;
+export const START: Stage = {
+  scene: 'camera',
+  face: FACE_REST,
+  corner: 'br',
+  page: null,
+  via: null,
+  embed: null,
+  tall: false,
+  quote: null,
+  pen: false,
+  wipe: 0,
+};
+
+export type Cmd =
+  | {
+      do:
+        | 'camera'
+        | 'site'
+        | 'quote'
+        | 'corner'
+        | 'pen'
+        | 'clear'
+        | 'tall'
+        | 'face-swap'
+        | 'top'
+        | 'mic'
+        | 'hello';
+    }
+  /** On, off, or (left out) whichever it isn't. */
+  | { do: 'brb'; on?: boolean }
+  | { do: 'face'; to: number }
+  | { do: 'face-by'; ticks: number }
+  | { do: 'scroll'; ticks: number }
+  | { do: 'show'; page: PageRef };
+
+const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
+const num = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) ? n : null);
+const SIMPLE = [
+  'camera',
+  'site',
+  'quote',
+  'corner',
+  'pen',
+  'clear',
+  'tall',
+  'face-swap',
+  'top',
+  'mic',
+  'hello',
+];
+
+/** A command from the outside, checked. Null when it's nonsense. */
+export function readCmd(raw: unknown): Cmd | null {
+  const c = raw as Record<string, unknown> | null;
+  if (!c || typeof c !== 'object') return null;
+  if (SIMPLE.includes(String(c.do))) return { do: c.do } as Cmd;
+  if (c.do === 'brb') return typeof c.on === 'boolean' ? { do: 'brb', on: c.on } : { do: 'brb' };
+  if (c.do === 'face')
+    return num(c.to) === null ? null : { do: 'face', to: clamp01(c.to as number) };
+  if (c.do === 'face-by' || c.do === 'scroll')
+    return num(c.ticks) === null
+      ? null
+      : { do: c.do, ticks: Math.max(-20, Math.min(20, c.ticks as number)) };
+  if (c.do === 'show') {
+    const p = c.page as Record<string, unknown> | null;
+    const u = safeSite(p?.url);
+    return u
+      ? {
+          do: 'show',
+          page: { url: u.toString(), title: String(p?.title || u.hostname).slice(0, 60) },
+        }
+      : null;
+  }
+  return null;
+}
+
+const CORNERS: Corner[] = ['br', 'bl', 'tl', 'tr'];
+const round = (n: number) => Math.round(n * 1000) / 1000;
+
+/** The stage after a command. Things that aren't on the stage (scrolling, the mic) leave it alone. */
+export function apply(s: Stage, c: Cmd): Stage {
+  switch (c.do) {
+    case 'camera':
+      return { ...s, scene: 'camera', pen: false, wipe: s.wipe + 1 };
+    case 'site':
+      return s.page ? { ...s, scene: 'site' } : s;
+    case 'brb': {
+      const on = c.on ?? s.scene !== 'brb';
+      if (on === (s.scene === 'brb')) return s;
+      return { ...s, scene: on ? 'brb' : s.page && s.via ? 'site' : 'camera', pen: false };
+    }
+    case 'quote':
+      return s.quote?.lines.length ? { ...s, scene: 'quote', pen: false, wipe: s.wipe + 1 } : s;
+    case 'show':
+      return {
+        ...s,
+        scene: 'site',
+        page: c.page,
+        face: s.face > 0.9 ? FACE_REST : s.face,
+        wipe: s.wipe + 1,
+      };
+    case 'face':
+      return { ...s, face: round(c.to) };
+    case 'face-by':
+      return { ...s, face: round(clamp01(s.face + c.ticks * FACE_STEP)) };
+    case 'face-swap':
+      return { ...s, face: s.face > 0.9 ? FACE_REST : s.face < 0.05 ? FACE_REST : 1 };
+    case 'corner':
+      return { ...s, corner: CORNERS[(CORNERS.indexOf(s.corner) + 1) % 4] };
+    case 'pen':
+      return s.scene === 'site' ? { ...s, pen: !s.pen } : s;
+    case 'clear':
+      return { ...s, wipe: s.wipe + 1 };
+    case 'tall':
+      return { ...s, tall: !s.tall, wipe: s.wipe + 1 };
+    case 'scroll':
+    case 'top':
+      return { ...s, wipe: s.wipe + 1 };
+    default:
+      return s;
+  }
+}
+
+/** The online browser's size: a laptop, or a phone. */
+export const browserSize = (tall: boolean) => (tall ? { w: 480, h: 960 } : { w: 1280, h: 720 });
+
+export type Box = { x: number; y: number; w: number; h: number };
+
+/** The biggest box of this shape that fits inside, centred. Everyone's screen is different; the page inside isn't. */
+export function fit(shape: { w: number; h: number }, inside: { w: number; h: number }): Box {
+  if (shape.w <= 0 || shape.h <= 0 || inside.w <= 0 || inside.h <= 0)
+    return { x: 0, y: 0, w: 0, h: 0 };
+  const k = Math.min(inside.w / shape.w, inside.h / shape.h);
+  const w = shape.w * k;
+  const h = shape.h * k;
+  return { x: (inside.w - w) / 2, y: (inside.h - h) / 2, w, h };
+}
+
+/** A tap at x,y on the stage -> where on the page (0 to 1 each way). Null when it missed the page. */
+export function onPage(p: { x: number; y: number }, box: Box): [number, number] | null {
+  if (box.w <= 0 || box.h <= 0) return null;
+  const x = (p.x - box.x) / box.w;
+  const y = (p.y - box.y) / box.h;
+  return x < 0 || y < 0 || x > 1 || y > 1 ? null : [round(x), round(y)];
+}
+
+/** Josh's picture on the stage. Tucked away slides right off the edge; full covers the lot. */
+export function faceBox(
+  face: number,
+  corner: Corner,
+  stage: { w: number; h: number },
+  aspect = 16 / 9,
+): Box {
+  const f = clamp01(face);
+  if (f >= 0.995) return { x: 0, y: 0, w: stage.w, h: stage.h };
+  const full = fit({ w: aspect, h: 1 }, stage);
+  const size = Math.max(f, 0.1);
+  const w = full.w * size;
+  const h = full.h * size;
+  const gap = Math.max(10, stage.w * 0.018) * (1 - f);
+  // Below 0.1 it stops shrinking and slides out sideways instead.
+  const out = f < 0.1 ? (1 - f / 0.1) * (w + gap * 2) : 0;
+  const right = corner === 'br' || corner === 'tr';
+  const bottom = corner === 'br' || corner === 'bl';
+  return {
+    x: right ? stage.w - w - gap + out : gap - out,
+    y: bottom ? stage.h - h - gap : gap,
+    w,
+    h,
+  };
+}
+
+export type Stroke = { id: string; pts: [number, number][] };
+export type PenMsg = { id: string; pts: [number, number][] };
+
+export function readPoints(raw: unknown, max = 200): [number, number][] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .slice(0, max)
+    .filter(
+      (p): p is [number, number] => Array.isArray(p) && num(p[0]) !== null && num(p[1]) !== null,
+    )
+    .map(([x, y]) => [clamp01(x), clamp01(y)]);
+}
+
+export function addPen(strokes: Stroke[], m: PenMsg): Stroke[] {
+  const i = strokes.findIndex((s) => s.id === m.id);
+  if (i < 0) return [...strokes, { id: m.id, pts: m.pts }].slice(-60);
+  const next = [...strokes];
+  next[i] = { id: m.id, pts: [...next[i].pts, ...m.pts].slice(0, 4000) };
+  return next;
+}
