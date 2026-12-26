@@ -24,6 +24,7 @@ import {
 } from './stage-core';
 import { isHostId, type StageApi } from './useStage';
 import { Wires } from './Wires';
+import { JoshRing } from './Brand27';
 
 const at = (b: Box): React.CSSProperties => ({
   left: 0,
@@ -53,9 +54,7 @@ function QuoteBoard({ q }: { q: NonNullable<StageState['quote']> }) {
   return (
     <div className="wd-st-poster">
       <div className="wd-st-quote">
-        <p className="wd-prompt">
-          <b>$</b> rough quote
-        </p>
+        <p className="wd-prompt">Rough quote</p>
         <h2 className="wd-h1">
           HERE&apos;S THE <span className="wd-sticker">PLAN.</span>
         </h2>
@@ -91,13 +90,14 @@ function Brb() {
     <div className="wd-st-poster">
       <Wires />
       <div className="wd-st-brb">
-        <p className="wd-prompt">
-          <b>$</b> josh <span>→</span> grabbing something
-        </p>
-        <h2 className="wd-h1">
-          BE RIGHT <span className="wd-sticker">BACK.</span>
-        </h2>
-        <p className="wd-sub">Stay put, I&apos;ll be one minute.</p>
+        <JoshRing />
+        <div>
+          <p className="wd-prompt">Josh stepped away</p>
+          <h2 className="wd-h1">
+            BE RIGHT <span className="wd-sticker">BACK.</span>
+          </h2>
+          <p className="wd-sub">Stay put, I&apos;ll be one minute.</p>
+        </div>
       </div>
     </div>
   );
@@ -289,7 +289,7 @@ export function StageView({
         {josh ? (
           <VideoTrack trackRef={josh} className={host ? 'mirror' : ''} />
         ) : (
-          <span className="wd-st-off">{HOST_NAME.toUpperCase()}</span>
+          <span className="wd-st-off">{HOST_NAME}</span>
         )}
       </div>
 

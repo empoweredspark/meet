@@ -43,7 +43,7 @@ export default function HostPage() {
       <Wires />
       <section className="wd-card">
         <p className="wd-prompt">
-          <b>$</b> call <span>→</span> host
+          Just for Josh
         </p>
         <h1 className="wd-h1">
           HEY, <span className="wd-sticker">JOSH.</span>
@@ -52,16 +52,16 @@ export default function HostPage() {
           <div className="wd-form">
             <p className="wd-sub">This browser is signed in.</p>
             <Link className="wd-btn wd-btn-pink" href="/" style={{ textDecoration: 'none' }}>
-              MY CALLS
+              My calls
             </Link>
             <Link className="wd-btn wd-btn-ghost" href="/remote" style={{ textDecoration: 'none' }}>
-              PHONE REMOTE
+              Phone remote
             </Link>
             <button
               className="wd-btn wd-btn-ghost"
               onClick={() => fetch('/api/host', { method: 'DELETE' }).then(() => setHost(false))}
             >
-              SIGN OUT
+              Sign out
             </button>
           </div>
         ) : host === false ? (
@@ -92,7 +92,7 @@ export default function HostPage() {
               </p>
             ) : null}
             <button className="wd-btn wd-btn-pink" disabled={busy || !password}>
-              SIGN IN
+              Sign in
             </button>
           </form>
         ) : null}

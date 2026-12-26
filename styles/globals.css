@@ -52,14 +52,14 @@ footer {
 
 footer a,
 h2 a {
-  color: #ff2e93;
+  color: #ff249b;
   text-decoration-color: #a3205f;
   text-underline-offset: 0.125em;
 }
 
 footer a:hover,
 h2 a {
-  text-decoration-color: #ff2e93;
+  text-decoration-color: #ff249b;
 }
 
 h2 a {

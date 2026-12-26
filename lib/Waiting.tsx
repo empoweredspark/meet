@@ -10,6 +10,8 @@
 import React from 'react';
 import { useRemoteParticipants } from '@livekit/components-react';
 import { HOST_IDENTITY, HOST_NAME } from './brand';
+import { JoshRing } from './Brand27';
+import { Wires } from './Wires';
 
 export type WaitingInfo = {
   business: string | null;
@@ -79,16 +81,16 @@ export function StartsIn({ info, big = false }: { info: WaitingInfo | null; big?
   return (
     <div className={`wd-wait-when${big ? ' big' : ''}`}>
       <span className="wd-prompt">
-        <b>$</b> {whenLabel(info.startsAt)}
+        {whenLabel(info.startsAt)}
         {info.minutes ? ` · ${info.minutes} min` : ''}
       </span>
       {left > 0 ? (
         <strong>
-          <small>STARTS IN</small> {clock(left)}
+          <small>Starts in</small> {clock(left)}
         </strong>
       ) : (
         <strong className="now">
-          <small>IT&apos;S TIME</small> {HOST_NAME.toUpperCase()} IS ON THE WAY
+          <small>It&apos;s time</small> {HOST_NAME} is on the way
         </strong>
       )}
     </div>
@@ -101,9 +103,7 @@ function SitePreview({ info }: { info: WaitingInfo }) {
   const host = new URL(info.website).hostname.replace(/^www\./, '');
   return (
     <div className="wd-wait-site">
-      <p className="wd-prompt">
-        <b>$</b> we&apos;ll look at <span>→</span> {host}
-      </p>
+      <p className="wd-prompt">We&apos;ll look at {host}</p>
       {info.frameable ? (
         <>
           {/* credentialless: the call page is cross-origin isolated (COEP), so a frame of another site needs it. */}
@@ -150,6 +150,8 @@ export function WaitingOverlay({ room }: { room: string }) {
   const joshIn = remotes.some((p) => p.identity.startsWith(HOST_IDENTITY));
   return (
     <div className="wd-wait" role="status" aria-live="polite">
+      <Wires />
+      <JoshRing />
       <div className="wd-wait-inner">
         {info?.logo ? <img className="wd-wait-logo" src={info.logo} alt="" /> : null}
         <h2 className="wd-h1">

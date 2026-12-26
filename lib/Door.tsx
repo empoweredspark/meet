@@ -74,14 +74,14 @@ export function Door({ roomName, sound = true }: { roomName: string; sound?: boo
             disabled={busy === p.identity}
             onClick={() => go(p.identity, 'in')}
           >
-            LET IN
+            Let in
           </button>
           <button
             className="wd-btn wd-btn-ghost"
             disabled={busy === p.identity}
             onClick={() => go(p.identity, 'out')}
           >
-            NO
+            No
           </button>
         </div>
       ))}

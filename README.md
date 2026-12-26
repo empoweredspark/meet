@@ -1,7 +1,7 @@
 # Wired Different Calls — call.wireddiff.ca
 
 Browser video calls with Josh. No downloads, no accounts: tap the link, say hi.
-Fork of LiveKit's open source Meet app, rebranded in the Wired Different "Patch Bay" look (black, neon pink #ff2e93, Anton block caps, mono labels, wires background, never orange). Clients never see LiveKit's name.
+Fork of LiveKit's open source Meet app, in the Wired Different 2027 look (near-black, hot pink #ff249b, engraved ring, Barlow Condensed headlines, square edges, never orange; docs/changes/rebrand-2027.md). Clients never see LiveKit's name.
 
 ## How Josh uses it
 

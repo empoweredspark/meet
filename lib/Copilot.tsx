@@ -58,10 +58,10 @@ type Row = {
 };
 
 const FLAGS: Record<string, string> = {
-  buying: 'BUYING SIGNAL',
-  concern: 'CONCERN',
-  'off-track': 'OFF TRACK',
-  'wrap-up': 'TIME TO WRAP UP',
+  buying: 'Buying signal',
+  concern: 'Concern',
+  'off-track': 'Off track',
+  'wrap-up': 'Time to wrap up',
 };
 
 // Pop-out (WD Live step 5c, docs/changes/copilot-popout.md): /copilot/<room> shows the copilot on its own, for
@@ -161,7 +161,7 @@ export function Copilot({ roomName, popped = false }: { roomName: string; popped
   if (!open) {
     return (
       <button className="wd-cp-tab" onClick={() => setOpen(true)} aria-label="Open copilot">
-        COPILOT
+        Copilot
         {row?.status === 'ready' ? <i /> : null}
       </button>
     );
@@ -171,7 +171,7 @@ export function Copilot({ roomName, popped = false }: { roomName: string; popped
     <aside className="wd-cp" aria-label="Josh's copilot">
       <header className="wd-cp-head">
         <p className="wd-prompt">
-          <b>$</b> copilot <span>→</span> only you see this
+          Copilot, only you see this
         </p>
         {popped ? null : (
           <>
@@ -214,7 +214,7 @@ export function Copilot({ roomName, popped = false }: { roomName: string; popped
       {latest ? (
         <section className={`wd-cp-live ${latest.flag ? `flag-${latest.flag}` : ''}`}>
           <h4>
-            <i /> LIVE{latest.flag ? ` · ${FLAGS[latest.flag] ?? latest.flag}` : ''}
+            <i /> Live{latest.flag ? ` · ${FLAGS[latest.flag] ?? latest.flag}` : ''}
           </h4>
           {latest.heard ? <p className="wd-cp-heard">Heard: {latest.heard}</p> : null}
           {latest.say ? <p className="wd-cp-say">“{latest.say}”</p> : null}
@@ -244,7 +244,7 @@ export function Copilot({ roomName, popped = false }: { roomName: string; popped
       ) : (
         <section className="wd-cp-live idle">
           <h4>
-            <i /> LIVE
+            <i /> Live
           </h4>
           <p className="wd-cp-dim">Prompts show up here once you two start talking.</p>
         </section>
@@ -263,14 +263,14 @@ export function Copilot({ roomName, popped = false }: { roomName: string; popped
 
           {b.opener ? (
             <section>
-              <h4>OPEN WITH</h4>
+              <h4>Open with</h4>
               <p className="wd-cp-say">“{b.opener}”</p>
             </section>
           ) : null}
 
           {b.fixes?.length ? (
             <section>
-              <h4>WHAT TO FIX · TAP WHEN SAID</h4>
+              <h4>What to fix · tap when said</h4>
               <ol className="wd-cp-list">
                 {b.fixes.map((f, i) => (
                   <li key={i} className={said[i] ? 'done' : ''} onClick={() => setSaid((s) => ({ ...s, [i]: !s[i] }))}>
@@ -285,7 +285,7 @@ export function Copilot({ roomName, popped = false }: { roomName: string; popped
 
           {b.questions?.length ? (
             <section>
-              <h4>ASK · TAP WHEN ASKED</h4>
+              <h4>Ask · tap when asked</h4>
               <ul className="wd-cp-list">
                 {b.questions.map((q, i) => (
                   <li key={i} className={asked[i] ? 'done' : ''} onClick={() => setAsked((s) => ({ ...s, [i]: !s[i] }))}>
@@ -298,14 +298,14 @@ export function Copilot({ roomName, popped = false }: { roomName: string; popped
 
           {b.pitch ? (
             <section>
-              <h4>NEXT STEP TO OFFER</h4>
+              <h4>Next step to offer</h4>
               <p className="wd-cp-p">{b.pitch}</p>
             </section>
           ) : null}
 
           {b.watch?.length ? (
             <section>
-              <h4>HEADS UP</h4>
+              <h4>Heads up</h4>
               <ul className="wd-cp-list wd-cp-watch">
                 {b.watch.map((w, i) => (
                   <li key={i}>{w}</li>
@@ -339,7 +339,7 @@ export function Copilot({ roomName, popped = false }: { roomName: string; popped
       ) : null}
 
       <section className="wd-cp-prev">
-        <h4>LIVE PREVIEWS</h4>
+        <h4>Live previews</h4>
         <form
           className="wd-cp-scan wd-cp-scan-inline"
           onSubmit={(e) => {
@@ -354,7 +354,7 @@ export function Copilot({ roomName, popped = false }: { roomName: string; popped
             onChange={(e) => setIdea(e.target.value)}
           />
           <button className="wd-btn wd-btn-pink" disabled={making} type="submit">
-            {making ? '…' : 'MAKE'}
+            {making ? '…' : 'Make'}
           </button>
         </form>
         {(row?.previews ?? []).map((p) => (
@@ -370,13 +370,13 @@ export function Copilot({ roomName, popped = false }: { roomName: string; popped
                 </button>
                 <div className="wd-row">
                   <a className="wd-btn wd-btn-ghost" href={`/preview/${p.id}`} target="_blank" rel="noopener noreferrer">
-                    OPEN TO SHARE ↗
+                    Open to share ↗
                   </a>
                   <button
                     className="wd-btn wd-btn-ghost"
                     onClick={() => navigator.clipboard?.writeText(`${window.location.origin}/preview/${p.id}`)}
                   >
-                    COPY LINK
+                    Copy link
                   </button>
                 </div>
               </>
@@ -388,7 +388,7 @@ export function Copilot({ roomName, popped = false }: { roomName: string; popped
       {row?.transcript?.length ? (
         <section className="wd-cp-talk">
           <button className="wd-cp-toggle" onClick={() => setShowTalk((v) => !v)}>
-            {showTalk ? '▾' : '▸'} WHAT&apos;S BEEN SAID ({row.transcript.length})
+            {showTalk ? '▾' : '▸'} What&apos;s been said ({row.transcript.length})
           </button>
           {showTalk ? (
             <ul>
@@ -416,7 +416,7 @@ export function Copilot({ roomName, popped = false }: { roomName: string; popped
               NEW TAB ↗
             </a>
             <button className="wd-btn wd-btn-pink" onClick={() => setBig(null)}>
-              CLOSE
+              Close
             </button>
           </div>
           <iframe src={`/preview/${big}`} sandbox="" title="Preview full size" />
@@ -430,7 +430,7 @@ export function Copilot({ roomName, popped = false }: { roomName: string; popped
           onChange={(e) => setSite(e.target.value)}
         />
         <button className="wd-btn wd-btn-pink" disabled={busy} type="submit">
-          SCAN
+          Scan
         </button>
       </form>
     </aside>
@@ -443,13 +443,13 @@ const money = (n: number) => `$${Math.round(n).toLocaleString('en-CA')}`;
 function ReadPanel({ read }: { read: Read }) {
   return (
     <section className="wd-cp-read">
-      <h4>YOUR READ</h4>
+      <h4>Your read</h4>
       {read.first_impression ? <p className="wd-cp-p">{read.first_impression}</p> : null}
       {read.vibe ? <p className="wd-cp-dim">Vibe: {read.vibe}</p> : null}
       {read.logo ? <p className="wd-cp-dim">Logo: {read.logo}</p> : null}
       {read.broken?.length ? (
         <>
-          <h5>BROKEN</h5>
+          <h5>Broken</h5>
           <ul className="wd-cp-list">
             {read.broken.map((x, i) => (
               <li key={i}>{x}</li>
@@ -459,7 +459,7 @@ function ReadPanel({ read }: { read: Read }) {
       ) : null}
       {read.fix?.length ? (
         <>
-          <h5>WE&apos;D FIX</h5>
+          <h5>We&apos;d fix</h5>
           <ul className="wd-cp-list">
             {read.fix.map((x, i) => (
               <li key={i}>{x}</li>
@@ -469,7 +469,7 @@ function ReadPanel({ read }: { read: Read }) {
       ) : null}
       {read.talking_points?.length ? (
         <>
-          <h5>BRING UP</h5>
+          <h5>Bring up</h5>
           <ul className="wd-cp-list">
             {read.talking_points.map((x, i) => (
               <li key={i}>{x}</li>
@@ -495,7 +495,7 @@ function QuotePanel({ quote, act }: { quote: Quote; act: (action: 'accept' | 'di
     <section className="wd-cp-quote">
       {waiting.length ? (
         <div className="wd-cp-sugg">
-          <h5>THEY JUST SAID · CHANGE THE QUOTE?</h5>
+          <h5>They just said · change the quote?</h5>
           {waiting.map((x) => (
             <div key={x.id} className="wd-cp-sugg-row">
               <span>
@@ -516,7 +516,7 @@ function QuotePanel({ quote, act }: { quote: Quote; act: (action: 'accept' | 'di
           ))}
         </div>
       ) : null}
-      <h4>ROUGH QUOTE{quote.sale?.on ? ` · LAUNCH PRICES TO ${quote.sale.ends?.toUpperCase() ?? ''}` : ''}</h4>
+      <h4>Rough quote{quote.sale?.on ? ` · Launch prices to ${quote.sale.ends ?? ''}` : ''}</h4>
       <table>
         <tbody>
           {quote.lines.map((l) => (

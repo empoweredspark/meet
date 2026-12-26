@@ -110,10 +110,10 @@ export function Remote({ roomName }: { roomName: string }) {
 
   const on = (s: Stage['scene']) => stage.scene === s;
   const said = {
-    on: 'CONNECTED',
-    joining: 'CONNECTING…',
-    'no-josh': 'OPEN THE CALL ON YOUR COMPUTER',
-    off: 'LOST IT, TRYING AGAIN…',
+    on: 'Connected',
+    joining: 'Connecting…',
+    'no-josh': 'Open the call on your computer',
+    off: 'Lost it, trying again…',
   }[link];
   const all = [...pages.theirs, ...pages.mine];
   return (
@@ -128,28 +128,28 @@ export function Remote({ roomName }: { roomName: string }) {
         <Door roomName={roomName} sound={false} />
         <div className="wd-rm-top">
           <button className={on('camera') ? 'on' : ''} onClick={() => press({ do: 'camera' })}>
-            ME
+            Me
           </button>
           <button
             className={on('site') ? 'on' : ''}
             disabled={!stage.page}
             onClick={() => press({ do: 'site' })}
           >
-            WEBSITE
+            Website
           </button>
           <button className={on('brb') ? 'on' : ''} onClick={() => press({ do: 'brb' })}>
-            BE RIGHT BACK
+            Be right back
           </button>
           <button
             className={on('quote') ? 'on' : ''}
             disabled={!stage.quote}
             onClick={() => press({ do: 'quote' })}
           >
-            QUOTE
+            Quote
           </button>
         </div>
         <div className="wd-rm-mid">
-          <Fader label="MY FACE" value={stage.face} onChange={(to) => send({ do: 'face', to })} />
+          <Fader label="My face" value={stage.face} onChange={(to) => send({ do: 'face', to })} />
           <div className="wd-rm-pages">
             {all.map((p) => (
               <button
@@ -165,19 +165,19 @@ export function Remote({ roomName }: { roomName: string }) {
               <p className="wd-deck-dim">Their pages show up here once we have their website.</p>
             ) : null}
           </div>
-          <Wheel label="SCROLL" onTicks={(ticks) => send({ do: 'scroll', ticks })} />
+          <Wheel label="Scroll" onTicks={(ticks) => send({ do: 'scroll', ticks })} />
         </div>
         <div className="wd-rm-top wd-rm-low">
-          <button onClick={() => press({ do: 'corner' })}>CORNER</button>
-          <button onClick={() => press({ do: 'clear' })}>CLEAR PEN</button>
+          <button onClick={() => press({ do: 'corner' })}>Corner</button>
+          <button onClick={() => press({ do: 'clear' })}>Clear pen</button>
           <button
             className={stage.tall ? 'on' : ''}
             disabled={stage.via !== 'cloud'}
             onClick={() => press({ do: 'tall' })}
           >
-            PHONE VIEW
+            Phone view
           </button>
-          <button onClick={() => press({ do: 'mic' })}>MIC</button>
+          <button onClick={() => press({ do: 'mic' })}>Mic</button>
         </div>
       </main>
     </RoomContext.Provider>

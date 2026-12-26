@@ -19,8 +19,8 @@ const shell = (title: string, body: string, refresh = false) => `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">${refresh ? '<meta http-equiv="refresh" content="3">' : ''}
 <title>${title}</title><style>
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0a0a0a;color:#f4f4f4;font:16px/1.5 system-ui,sans-serif;text-align:center}
-b{display:block;font:400 clamp(2.2rem,8vw,4rem)/1.15 Impact,'Anton',sans-serif;letter-spacing:.02em;margin-bottom:.4rem}
-span{background:#ff2e93;color:#0a0a0a;padding:0 .2em;display:inline-block;transform:rotate(-3deg)}
+b{display:block;font:400 clamp(2.2rem,8vw,4rem)/1.15 'Barlow Condensed',Impact,sans-serif;letter-spacing:.02em;margin-bottom:.4rem}
+span{color:#ff249b}
 p{color:rgba(255,255,255,.65);margin:0 1.5rem}</style></head><body><div>${body}</div></body></html>`;
 
 const page = (html: string, status = 200, extra: Record<string, string> = {}) =>

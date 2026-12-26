@@ -18,7 +18,7 @@ export function PracticeButton({ small }: { small?: boolean }) {
         style={small ? { padding: '0.55rem 0.9rem', fontSize: '0.75rem' } : undefined}
         onClick={() => setOpen(true)}
       >
-        PRACTICE{small ? '' : ' CALL'} <span aria-hidden>→</span>
+        Practice{small ? '' : ' call'} <span aria-hidden>→</span>
       </button>
       {/* Portal: the home card and room bar create stacking contexts that would trap a fixed sheet. */}
       {open ? createPortal(<PracticeSheet onClose={() => setOpen(false)} />, document.body) : null}
@@ -62,11 +62,14 @@ export function PracticeSheet({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="wd-sheet-back" onClick={onClose}>
-      <form className="wd-sheet" onClick={(e) => e.stopPropagation()} onSubmit={start} aria-label="Start a practice call">
+      <form
+        className="wd-sheet"
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={start}
+        aria-label="Start a practice call"
+      >
         <header className="wd-sheet-head">
-          <p className="wd-prompt">
-            <b>$</b> practice <span>→</span> ai client
-          </p>
+          <p className="wd-prompt">Practice with an AI client</p>
           <button type="button" className="wd-cp-x" onClick={onClose} aria-label="Close">
             ✕
           </button>
@@ -75,10 +78,11 @@ export function PracticeSheet({ onClose }: { onClose: () => void }) {
           REHEARSE THE <span className="wd-sticker">CALL.</span>
         </h2>
         <p className="wd-sub" style={{ margin: 0 }}>
-          An AI plays a small-business owner. Your copilot reacts like it&apos;s a real call. Only you can join.
+          An AI plays a small-business owner. Your copilot reacts like it&apos;s a real call. Only
+          you can join.
         </p>
 
-        <span className="wd-label">WHO ARE YOU CALLING?</span>
+        <span className="wd-label">Who are you calling?</span>
         <div className="wd-personas" role="radiogroup">
           {PERSONAS.map((p) => (
             <button
@@ -97,7 +101,7 @@ export function PracticeSheet({ onClose }: { onClose: () => void }) {
           ))}
         </div>
 
-        <span className="wd-label">HOW HARD?</span>
+        <span className="wd-label">How hard?</span>
         <div className="wd-seg" role="radiogroup">
           {DIFFICULTIES.map((d) => (
             <button
@@ -117,14 +121,29 @@ export function PracticeSheet({ onClose }: { onClose: () => void }) {
           {DIFFICULTIES.find((d) => d.id === difficulty)?.hint}
         </p>
 
-        <span className="wd-label">A REAL WEBSITE? (OPTIONAL)</span>
-        <input className="wd-input" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="e.g. runwayhairdesign.ca" inputMode="url" autoComplete="off" />
-        <input className="wd-input" value={business} onChange={(e) => setBusiness(e.target.value)} placeholder="Business name (optional)" autoComplete="off" />
-        <p className="wd-hint" style={{ margin: 0 }}>With a website, the AI owns that business and your cheat sheet scans it.</p>
+        <span className="wd-label">A real website? (optional)</span>
+        <input
+          className="wd-input"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+          placeholder="e.g. runwayhairdesign.ca"
+          inputMode="url"
+          autoComplete="off"
+        />
+        <input
+          className="wd-input"
+          value={business}
+          onChange={(e) => setBusiness(e.target.value)}
+          placeholder="Business name (optional)"
+          autoComplete="off"
+        />
+        <p className="wd-hint" style={{ margin: 0 }}>
+          With a website, the AI owns that business and your cheat sheet scans it.
+        </p>
 
         {error ? <p className="wd-sheet-err">{error}</p> : null}
         <button type="submit" className="wd-btn wd-btn-pink" disabled={busy}>
-          {busy ? 'CALLING THEM IN…' : 'START PRACTICE'} <span aria-hidden>→</span>
+          {busy ? 'Calling them in…' : 'Start practice'} <span aria-hidden>→</span>
         </button>
       </form>
     </div>
@@ -139,7 +158,7 @@ export function PracticeTag() {
   const name = (ai.name || 'AI client').replace(/\s*·\s*PRACTICE.*$/i, '');
   return (
     <div className="wd-ai-tag" role="status">
-      <b>PRACTICE · AI</b> {name} is an AI pretend-client
+      <b>Practice · AI</b> {name} is an AI pretend-client
     </div>
   );
 }

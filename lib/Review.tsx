@@ -52,7 +52,7 @@ export function CallReview({ roomName, auto }: { roomName: string; auto?: boolea
     <div className="wd-review">
       {!review ? (
         <button type="button" className="wd-btn wd-btn-pink" onClick={run} disabled={busy}>
-          {busy ? 'SCORING YOUR CALL…' : 'HOW DID I DO?'} <span aria-hidden>→</span>
+          {busy ? 'Scoring your call…' : 'How did I do?'} <span aria-hidden>→</span>
         </button>
       ) : null}
       {error ? <p className="wd-hint">{error}</p> : null}
@@ -65,11 +65,11 @@ export function CallReview({ roomName, auto }: { roomName: string; auto?: boolea
             </div>
             <p className="wd-review-head">{review.headline}</p>
           </div>
-          <Block title="WENT WELL" items={review.wentWell} />
-          <Block title="MISSED OPENINGS" items={review.missed} />
+          <Block title="Went well" items={review.wentWell} />
+          <Block title="Missed openings" items={review.missed} />
           {review.objections.length ? (
             <section>
-              <h4 className="wd-cp-h">OBJECTIONS</h4>
+              <h4 className="wd-cp-h">Objections</h4>
               <ul className="wd-review-list">
                 {review.objections.map((o, i) => (
                   <li key={i}>
@@ -80,9 +80,9 @@ export function CallReview({ roomName, auto }: { roomName: string; auto?: boolea
               </ul>
             </section>
           ) : null}
-          <Block title="3 THINGS TO TRY NEXT TIME" items={review.tryNext} ordered />
+          <Block title="3 things to try next time" items={review.tryNext} ordered />
           <button type="button" className="wd-btn wd-btn-ghost" onClick={run} disabled={busy}>
-            {busy ? 'SCORING…' : 'SCORE AGAIN'}
+            {busy ? 'Scoring…' : 'Score again'}
           </button>
         </div>
       ) : null}
