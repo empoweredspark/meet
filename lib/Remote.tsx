@@ -5,117 +5,19 @@
 
 import React from 'react';
 import { RoomContext } from '@livekit/components-react';
-import { Room, RoomEvent } from 'livekit-client';
 import { companyFromRoom } from './brand';
 import { usePages } from './Deck';
 import { InkPicker } from './InkPicker';
 import { Door } from './Door';
-import { START, type Cmd, type Stage } from './stage-core';
-import { isHostId } from './useStage';
+import type { Stage } from './stage-core';
+import { SAID, useRemote } from './useRemote';
 
 export function Remote({ roomName }: { roomName: string }) {
-  const room = React.useMemo(() => new Room(), []);
-  const [stage, setStage] = React.useState<Stage>(START);
-  const [link, setLink] = React.useState<'joining' | 'on' | 'no-josh' | 'off'>('joining');
-  const key = React.useRef('');
+  const { room, stage, link, send, press } = useRemote(roomName);
   const pages = usePages(roomName, true);
 
-  const send = React.useCallback(
-    (c: Cmd) => {
-      const josh = [...room.remoteParticipants.values()]
-        .filter((p) => isHostId(p.identity))
-        .map((p) => p.identity);
-      if (!josh.length || !key.current) return;
-      const data = new TextEncoder().encode(
-        JSON.stringify({ ...c, k: key.current, me: room.localParticipant.identity }),
-      );
-      void room.localParticipant
-        .publishData(data, { reliable: true, topic: 'wd-cmd', destinationIdentities: josh })
-        .catch(() => setLink('off'));
-    },
-    [room],
-  );
-  const press = (c: Cmd) => {
-    navigator.vibrate?.(12);
-    send(c);
-  };
-
-  React.useEffect(() => {
-    let off = false;
-    const check = () => {
-      if (off) return;
-      const here = [...room.remoteParticipants.values()].some((p) => isHostId(p.identity));
-      setLink(room.state !== 'connected' ? 'joining' : here ? 'on' : 'no-josh');
-      if (here) send({ do: 'hello' });
-    };
-    const join = async () => {
-      try {
-        const r = await fetch('/api/connection-details', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ room: roomName, remote: true }),
-        });
-        const d = await r.json();
-        if (!r.ok) throw new Error(d?.reason);
-        key.current = d.deckKey ?? '';
-        if (off) return;
-        await room.connect(d.serverUrl, d.participantToken, { autoSubscribe: false });
-        check();
-      } catch {
-        if (!off) setLink('off');
-      }
-    };
-    const onData = (
-      payload: Uint8Array,
-      from?: { identity: string },
-      _k?: unknown,
-      topic?: string,
-    ) => {
-      if (topic !== 'wd-stage' || !isHostId(from?.identity)) return;
-      try {
-        setStage({ ...START, ...JSON.parse(new TextDecoder().decode(payload)) });
-      } catch {
-        /* not for us */
-      }
-    };
-    const gone = () => {
-      if (off) return;
-      setLink('off');
-      setTimeout(() => !off && void join(), 2500);
-    };
-    room.on(RoomEvent.DataReceived, onData);
-    room.on(RoomEvent.ParticipantConnected, check);
-    room.on(RoomEvent.ParticipantDisconnected, check);
-    room.on(RoomEvent.Reconnected, check);
-    room.on(RoomEvent.Disconnected, gone);
-    void join();
-    const t = setInterval(check, 5000);
-    // Phones drop the connection when the screen locks: pick it back up the moment Josh looks at it again.
-    let lock: { release: () => Promise<void> } | null = null;
-    const awake = async () => {
-      if (document.visibilityState !== 'visible') return;
-      lock = await (navigator as any).wakeLock?.request('screen').catch(() => null);
-      if (room.state === 'disconnected') void join();
-    };
-    void awake();
-    document.addEventListener('visibilitychange', awake);
-    return () => {
-      off = true;
-      clearInterval(t);
-      document.removeEventListener('visibilitychange', awake);
-      void lock?.release().catch(() => {});
-      room.removeAllListeners();
-      void room.disconnect();
-    };
-  }, [room, roomName, send]);
-
   const on = (s: Stage['scene']) => stage.scene === s;
-  const said = {
-    on: 'Connected',
-    joining: 'Connecting…',
-    'no-josh': 'Open the call on your computer',
-    off: 'Lost it, trying again…',
-  }[link];
+  const said = SAID[link];
   const all = [...pages.theirs, ...pages.mine];
   return (
     <RoomContext.Provider value={room}>
@@ -189,7 +91,7 @@ export function Remote({ roomName }: { roomName: string }) {
 }
 
 /** Up and down slider. Moves with the thumb straight away, then follows the call. */
-function Fader({
+export function Fader({
   label,
   value,
   onChange,
@@ -238,7 +140,7 @@ function Fader({
 }
 
 /** Drag up or down to scroll the page, like the deck's scroll knob. */
-function Wheel({ label, onTicks }: { label: string; onTicks: (n: number) => void }) {
+export function Wheel({ label, onTicks }: { label: string; onTicks: (n: number) => void }) {
   const y = React.useRef<number | null>(null);
   const [turn, setTurn] = React.useState(0);
   return (
